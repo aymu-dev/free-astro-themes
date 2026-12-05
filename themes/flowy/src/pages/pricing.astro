@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHeading from '../sections/page-heading/PageHeading.astro';
+import PricingPlans from '../sections/pricing-plans/PricingPlans.astro';
+import FeatureTrio from '../sections/feature-trio/FeatureTrio.astro';
+import CompareTable from '../sections/compare-table/CompareTable.astro';
+import Faq from '../sections/faq/Faq.astro';
+import CtaBanner from '../sections/cta-banner/CtaBanner.astro';
+import { pricing } from '../content/pricing';
+import { faq, cta } from '../content/shared';
+---
+
+<SiteLayout {...pricing.seo}>
+  <PageHeading {...pricing.heading} />
+  <PricingPlans {...pricing.plans} />
+  <FeatureTrio />
+  <CompareTable {...pricing.compare} />
+  <Faq {...faq} />
+  <CtaBanner {...cta} />
+</SiteLayout>

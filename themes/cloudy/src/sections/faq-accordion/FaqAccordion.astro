@@ -1,0 +1,107 @@
+---
+/**
+ * FAQ accordion: a centred title over two columns of questions (the first
+ * half of the list on the left, the rest on the right; one column below
+ * 810px). Each question is a grey card (--color-surface on the white page, no
+ * outline) with a round dark plus button; an open card shows a white hairline
+ * and its answer, and the button turns into a minus. One card is open at a
+ * time; the first starts open. Answers open and close with a height
+ * animation. Without JavaScript every answer stays visible.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback. Two React islands: Accordion.tsx (client:load) writes
+ * `data-state` on each card and `aria-expanded` on its button, which the
+ * utility variants read; SectionMotion.tsx (client:idle) fades the title and
+ * the cards up 50px, one after another, as they scroll in.
+ */
+import Accordion from './Accordion';
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { defaultItems, defaultTitle, type FaqItem } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h2' | 'h3';
+  /** Section title. */
+  title?: string;
+  /** Questions and answers, split in two columns in order (left gets the extra one). */
+  items?: FaqItem[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, headingLevel = 'h2', title = defaultTitle, items = defaultItems, class: className } = Astro.props;
+
+const Heading = headingLevel;
+const uid = `cfq${Math.random().toString(36).slice(2, 7)}`;
+const half = Math.ceil(items.length / 2);
+const columns = [items.slice(0, half), items.slice(half)].filter((c) => c.length > 0);
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) pt-[50px] pb-[60px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817) min-[810px]:pt-[120px] min-[810px]:pb-[131px]',
+    className,
+  ]}
+  data-section="cloudy-faq-accordion"
+  id={id}
+>
+  <div class="mx-auto w-[min(var(--container-site,81rem),100%_-_2.5rem)] min-[810px]:w-[min(var(--container-site,81rem),100%_-_3rem)]">
+    <Heading
+      class:list={[
+        'm-0 text-center font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.125rem] leading-[1.3] font-semibold tracking-[-2px] min-[810px]:text-[2.625rem]',
+        reveal.rise,
+      ]}
+      data-enter
+    >
+      {title}
+    </Heading>
+    <div class="mt-[41px] grid items-start gap-4 min-[810px]:mt-20 min-[810px]:grid-cols-2">
+      {
+        columns.map((col, c) => (
+          <div class="grid gap-4">
+            {col.map((item, j) => {
+              const i = c * half + j;
+              return (
+                <div class:list={['group/item rounded-[12px] bg-(--color-surface,#f8f8f8) py-6', reveal.rise]} data-item="faq" data-state={i === 0 ? 'open' : undefined} data-enter data-stagger="faq">
+                  <h3 class="m-0 [font:inherit]">
+                    <button
+                      type="button"
+                      class="flex w-full cursor-pointer items-center justify-between gap-2.5 border-none bg-transparent px-6 text-left [font-family:inherit] text-[1.125rem] leading-[1.7] font-semibold text-(--color-ink,#1c1817) focus-visible:rounded-[8px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-accent,#594ffe)"
+                      aria-expanded="true"
+                      aria-controls={`${uid}-a${i}`}
+                      id={`${uid}-q${i}`}
+                      data-q
+                    >
+                      <span>{item.question}</span>
+                      <span class="relative grid size-[30px] flex-none place-items-center rounded-full bg-(--color-dark,#1c1817) text-(--color-dark-ink,#ffffff)" aria-hidden="true">
+                        <span class="absolute h-[1.5px] w-3 rounded-full bg-current" />
+                        <span class="absolute h-3 w-[1.5px] rounded-full bg-current [transition:transform_0.3s_cubic-bezier(0.22,0.8,0.24,1)] group-data-[state=open]/item:[transform:scaleY(0)] motion-reduce:transition-none" />
+                      </span>
+                    </button>
+                  </h3>
+                  <div
+                    class="grid grid-rows-[1fr] [transition:grid-template-rows_0.38s_cubic-bezier(0.22,0.8,0.24,1)] group-data-[state=closed]/item:grid-rows-[0fr] motion-reduce:transition-none"
+                    id={`${uid}-a${i}`}
+                    role="region"
+                    aria-labelledby={`${uid}-q${i}`}
+                  >
+                    <div class="min-h-0 overflow-hidden group-data-[state=closed]/item:invisible group-data-[state=closed]/item:[transition:visibility_0s_linear_0.38s]">
+                      <div class="mt-[27px] border-t border-t-(--color-bg,#ffffff) px-6 pt-[23px]">
+                        <p class="m-0 max-w-[554px] text-[1rem] leading-[1.7] text-(--color-ink-muted,#4f4b48)">{item.answer}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <Accordion client:load />
+  <SectionMotion client:idle />
+</section>

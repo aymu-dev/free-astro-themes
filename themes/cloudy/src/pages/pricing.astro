@@ -1,0 +1,21 @@
+---
+/** Pricing page: plans, client logos, plan comparison, testimonials and questions. */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PricingPlans from '../sections/pricing-plans/PricingPlans.astro';
+import LogoMarquee from '../sections/logo-marquee/LogoMarquee.astro';
+import CompareTable from '../sections/compare-table/CompareTable.astro';
+import TestimonialSlider from '../sections/testimonial-slider/TestimonialSlider.astro';
+import FaqAccordion from '../sections/faq-accordion/FaqAccordion.astro';
+import { getLogoProps } from '../lib/nav';
+import { site } from '../data/site';
+import { compareTable, pricingPlans } from '../content/pages/pricing';
+import { faq, testimonials } from '../content/pages/shared';
+---
+
+<SiteLayout title="Plans" description={`Simple plans for every team: start free with ${site.name}, upgrade when you grow, and compare what each plan includes.`}>
+  <PricingPlans {...pricingPlans} />
+  <LogoMarquee {...getLogoProps()} rules class="pt-16 min-[810px]:pt-[140px]" />
+  <CompareTable {...compareTable} id="compare" />
+  <TestimonialSlider {...testimonials} />
+  <FaqAccordion {...faq} id="faq" />
+</SiteLayout>

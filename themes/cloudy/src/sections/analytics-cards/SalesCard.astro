@@ -1,0 +1,66 @@
+---
+/**
+ * "Sales report" bar chart: a white 556 × 494px card with a title, a grey
+ * period chip, seven rounded bars (diagonal grey stripes; the second one solid
+ * grey) with violet value pills above them, a round avatar at the foot of each
+ * bar and month labels. Bars grow up from the baseline when the card reveals.
+ */
+import type { AnalyticsMockup } from './content';
+
+export interface Props {
+  text: AnalyticsMockup['sales'];
+  /** Round avatar photo URLs at the foot of the bars; neutral slots without them. */
+  avatars?: string[];
+}
+
+const { text, avatars = [] } = Astro.props;
+/** Bar heights from the baseline, px. */
+const heights = [165, 271, 152, 204, 231, 192, 252];
+const grow =
+  'origin-bottom data-[enter=hidden]:scale-y-0 in-data-[motion=on]:[transition:scale_0.9s_cubic-bezier(0.22,1,0.36,1)_calc(200ms+var(--reveal-index,0)*80ms)]';
+const fade =
+  'data-[enter=hidden]:opacity-0 in-data-[motion=on]:[transition:opacity_0.6s_ease_calc(600ms+var(--reveal-index,0)*80ms)]';
+---
+
+<div class="relative size-full rounded-(--radius-card,16px) bg-(--color-bg,#ffffff) text-(--color-ink,#1c1817)">
+  <p class="absolute top-[38px] left-[32px] m-0 text-[18px] leading-[28px] font-semibold">{text.title}</p>
+  <p class="absolute top-[32px] right-[32px] m-0 flex h-[38px] items-center gap-[6px] rounded-[6px] bg-(--color-surface,#f8f8f8) px-[12px] text-[16px] leading-[24px]">
+    {text.period}
+    <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </p>
+  <ul class="absolute top-0 left-[34px] m-0 flex h-[420px] list-none gap-[16px] p-0">
+    {
+      text.values.map((value, i) => (
+        <li class="relative h-full w-[56px]">
+          <span
+            class:list={[
+              'absolute bottom-0 left-0 block w-full rounded-t-[28px] rounded-b-[28px]',
+              i === 1
+                ? 'bg-(--color-surface,#f8f8f8)'
+                : '[background:repeating-linear-gradient(-55deg,#d6d6d6_0_1.5px,transparent_1.5px_7px)]',
+              grow,
+            ]}
+            style={`height:${heights[i % heights.length]}px`}
+            data-enter
+            data-stagger="bars"
+          />
+          <span
+            class:list={[
+              'absolute left-1/2 -translate-x-1/2 rounded-(--radius-pill,999px) bg-(--color-accent,#594ffe) px-[11px] text-[14px] leading-[24px] font-medium whitespace-nowrap text-(--color-accent-ink,#ffffff)',
+              fade,
+            ]}
+            style={`bottom:${heights[i % heights.length] + 16}px`}
+            data-enter
+            data-stagger="pills"
+          >
+            {value}
+          </span>
+          <span class="absolute bottom-[0px] left-[15px] block size-[26px] overflow-hidden rounded-[50%] bg-(--color-surface-2,#efefef)">
+            {avatars[i] && <img class="block size-full object-cover" src={avatars[i]} alt="" width="26" height="26" loading="lazy" decoding="async" />}
+          </span>
+          <span class="absolute top-[443px] left-0 w-full text-center text-[14px] leading-[20px]">{text.months[i]}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>

@@ -1,0 +1,28 @@
+---
+/** One blog post per Markdown file in src/content/blog/. */
+import { render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PostArticle from '../../sections/post-article/PostArticle.astro';
+import { alt, formatDate, getPosts, isoDate, url } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<SiteLayout title={post.data.title} description={post.data.description} type="article" image={url(post.data.cover, 600, 315)} imageAlt={alt(post.data.cover)}>
+  <PostArticle
+    title={post.data.title}
+    date={formatDate(post.data.date)}
+    datetime={isoDate(post.data.date)}
+    cover={url(post.data.cover, 1036, 650)}
+    coverAlt={alt(post.data.cover)}
+    lead={post.data.lead}
+  >
+    <Content />
+  </PostArticle>
+</SiteLayout>

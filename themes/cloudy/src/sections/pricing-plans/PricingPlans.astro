@@ -1,0 +1,88 @@
+---
+/**
+ * Pricing plans: a centred title and line, a Monthly / Yearly pill switch
+ * (violet active option) and three grey plan cards. Prices with a yearly value
+ * cross-fade when the switch changes; the others stay put.
+ *
+ * Tailwind utilities only; colours, fonts and radii read the theme tokens with a
+ * fallback. Two React islands: BillingToggle.tsx (client:load) shows the switch
+ * and sets `data-billing` on the root (without JavaScript the switch stays
+ * hidden and the monthly prices show); SectionMotion.tsx (client:idle) fades
+ * the heading and the cards up 50px as they scroll in.
+ */
+import BillingToggle from './BillingToggle';
+import SectionMotion from './SectionMotion';
+import PlanCard from './PlanCard.astro';
+import { reveal } from './reveal';
+import { defaultBilling, defaultPlans, defaultText, defaultTitle, type BillingLabels, type Plan } from './content';
+
+export interface Props {
+  id?: string;
+  /** Heading element for the title: h1 when the section opens the page. */
+  headingLevel?: 'h1' | 'h2';
+  title?: string;
+  text?: string;
+  plans?: Plan[];
+  /** Switch labels; null hides the switch (every plan then shows its monthly price). */
+  billing?: BillingLabels | null;
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  title = defaultTitle,
+  text = defaultText,
+  plans = defaultPlans,
+  billing = defaultBilling,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const option =
+  'inline-flex h-[38px] min-w-[84px] cursor-pointer items-center justify-center rounded-[8px] border-0 bg-transparent px-3 text-[14px] leading-[23.8px] font-medium text-(--color-ink,#1c1817) transition-[background-color,color] duration-200 not-aria-pressed:hover:bg-(--color-surface-2,#efefef) aria-pressed:bg-(--color-accent,#594ffe) aria-pressed:text-(--color-accent-ink,#ffffff) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-accent,#594ffe)';
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) px-[10px] pt-10 pb-16 font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817) md:px-[30px] lg:pt-[79px] lg:pb-0',
+    className,
+  ]}
+  data-section="cloudy-pricing-plans"
+  data-billing="monthly"
+  id={id}
+>
+  <div class="mx-auto max-w-[1269px]">
+    <div class:list={['mx-auto grid max-w-[790px] justify-items-center text-center', reveal.rise]} data-enter>
+      <Heading
+        class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[40px] leading-[50px] font-semibold tracking-[-2px] lg:text-[62px] lg:leading-[77.5px] lg:tracking-[-3.5px]"
+      >
+        {title}
+      </Heading>
+      {text && <p class="m-0 mt-4 text-[16px] leading-[27.2px] text-(--color-ink-muted,#4f4b48)">{text}</p>}
+      {
+        billing && (
+          <div
+            class="mt-12 inline-flex gap-1 rounded-[12px] bg-(--color-surface,#f8f8f8) p-2 [&[hidden]]:hidden"
+            role="group"
+            aria-label={billing.label}
+            data-billing-toggle
+            hidden
+          >
+            <button type="button" class={option} aria-pressed="true" data-value="monthly">
+              {billing.monthly}
+            </button>
+            <button type="button" class={option} aria-pressed="false" data-value="yearly">
+              {billing.yearly}
+            </button>
+          </div>
+        )
+      }
+    </div>
+    <ul class="m-0 mt-6 grid list-none items-start gap-6 p-0 lg:mt-8 lg:grid-cols-3">
+      {plans.map((plan) => <PlanCard plan={plan} />)}
+    </ul>
+  </div>
+  <BillingToggle client:load />
+  <SectionMotion client:idle />
+</section>

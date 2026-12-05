@@ -1,0 +1,96 @@
+---
+/**
+ * Blog post body: an orange date above a centred two-line title, a wide rounded
+ * cover photo, an optional lead paragraph, then the post itself (numbered 32px
+ * subheadings, inline photos, a closing section). The post comes from the
+ * default slot (e.g. a rendered Markdown entry) and is styled with the
+ * `[&_…]:` variants in variants.ts.
+ *
+ * Tailwind utilities only; colours, fonts and radii read the theme tokens with a
+ * fallback. SectionMotion.tsx (a React island, client:load: the title opens the
+ * page) fades the heading, the cover and the body up 50px as they come into
+ * view; without JavaScript, or with reduced motion, everything simply shows.
+ */
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { prose } from './variants';
+
+export interface Props {
+  id?: string;
+  /** Heading element for the title (h1 on the post page). */
+  headingLevel?: 'h1' | 'h2';
+  title?: string;
+  /** Date as shown above the title, e.g. "April 22, 2025". */
+  date?: string;
+  /** Machine-readable date (YYYY-MM-DD). */
+  datetime?: string;
+  /** Cover photo URL (1036×650 crop); omit for a neutral slot of the same size. */
+  cover?: string;
+  coverAlt?: string;
+  /** Larger opening paragraph above the body. */
+  lead?: string;
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  title = 'Fitting business management SaaS into your IT infrastructure.',
+  date,
+  datetime,
+  cover,
+  coverAlt = '',
+  lead,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+---
+
+<article
+  class:list={[
+    'bg-(--color-bg,#ffffff) px-5 pt-10 pb-20 font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817) md:px-[30px] lg:pt-[88px] lg:pb-[120px]',
+    className,
+  ]}
+  data-section="cloudy-post-article"
+  id={id}
+>
+  <header class:list={['mx-auto max-w-[1036px] text-center', reveal.rise]} data-enter>
+    {
+      date && (
+        <p class="m-0 mb-3 text-[16px] leading-[27.2px] font-medium text-(--color-orange,#fb611f)">
+          <time datetime={datetime}>{date}</time>
+        </p>
+      )
+    }
+    <Heading
+      class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[36px] leading-[45px] font-semibold tracking-[-2px] text-balance lg:text-[62px] lg:leading-[77.5px] lg:tracking-[-3.5px]"
+    >
+      {title}
+    </Heading>
+  </header>
+  <div
+    class:list={[
+      'mx-auto mt-10 aspect-[1036/650] max-w-[1036px] overflow-hidden rounded-(--radius-card,16px) bg-(--color-surface-2,#efefef) lg:mt-[72px]',
+      reveal.rise,
+    ]}
+    data-enter
+  >
+    {cover && <img class="block size-full object-cover" src={cover} alt={coverAlt} width="1036" height="650" loading="eager" decoding="async" />}
+  </div>
+  <div class:list={['mx-auto mt-10 max-w-[1036px] text-[16px] leading-[27.2px] lg:mt-16', reveal.rise]} data-enter>
+    {
+      lead && (
+        <p class="m-0 mb-[27px] font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[20px] leading-[32px] font-medium tracking-[-0.5px] lg:text-[24px] lg:leading-[38.4px]">
+          {lead}
+        </p>
+      )
+    }
+    <div class={prose}>
+      <slot>
+        <p>Write your post here. Paragraphs, numbered headings, lists and photos inherit this column's typography.</p>
+      </slot>
+    </div>
+  </div>
+  <SectionMotion client:load />
+</article>

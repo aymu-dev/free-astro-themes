@@ -1,0 +1,45 @@
+---
+/**
+ * Home page: the floating-cards hero under the transparent header, client
+ * logos, feature cards, three feature splits, the stats band, integrations,
+ * customer reviews, tool cards and the contact section. Pages only compose
+ * sections; the copy lives in src/content/pages/home.ts and shared.ts.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import HeroHome from '../sections/hero-home/HeroHome.astro';
+import LogoMarquee from '../sections/logo-marquee/LogoMarquee.astro';
+import FeatureCards from '../sections/feature-cards/FeatureCards.astro';
+import FeatureSplit from '../sections/feature-split/FeatureSplit.astro';
+import StatsBand from '../sections/stats-band/StatsBand.astro';
+import IntegrationGrid from '../sections/integration-grid/IntegrationGrid.astro';
+import TestimonialSlider from '../sections/testimonial-slider/TestimonialSlider.astro';
+import ToolCards from '../sections/tool-cards/ToolCards.astro';
+import ContactSplit from '../sections/contact-split/ContactSplit.astro';
+import { getLogoProps } from '../lib/nav';
+import {
+  contactSection,
+  featureCards,
+  hero,
+  integrations,
+  splitCustomers,
+  splitPhoto,
+  splitTraffic,
+  stats,
+  tools,
+} from '../content/pages/home';
+import { testimonials } from '../content/pages/shared';
+---
+
+<SiteLayout overlayHeader>
+  <HeroHome {...hero} />
+  <LogoMarquee {...getLogoProps()} />
+  <FeatureCards {...featureCards} id="features" />
+  <FeatureSplit {...splitCustomers} />
+  <FeatureSplit {...splitTraffic} />
+  <FeatureSplit {...splitPhoto} />
+  <StatsBand {...stats} />
+  <IntegrationGrid {...integrations} id="integrations" />
+  <TestimonialSlider {...testimonials} id="reviews" />
+  <ToolCards {...tools} />
+  <ContactSplit {...contactSection} id="contact" />
+</SiteLayout>

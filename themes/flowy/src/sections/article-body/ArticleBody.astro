@@ -1,0 +1,97 @@
+---
+/**
+ * Article body: the rich text of a blog post or customer story in a single reading column.
+ * Content comes from props as a list of blocks (paragraph, heading, image, list), so a CMS entry
+ * maps onto it directly. Spacing follows the block order: 20px between paragraphs, 40px above a
+ * heading, 79px above an image.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (a React island) fades the image up as it scrolls into view.
+ */
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { defaultBlocks } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** The article, in reading order. Headings render as h2 by default (h3 with `level: 3`). */
+  blocks?: (
+    | { type: 'paragraph'; text: string }
+    | { type: 'heading'; text: string; level?: 2 | 3 }
+    | { type: 'image'; src?: string; alt: string; width?: number; height?: number; caption?: string }
+    | { type: 'list'; items: string[] }
+  )[];
+  /** Column width: 742px (blog post) or 756px (customer story). */
+  measure?: 'post' | 'story';
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, blocks = defaultBlocks, measure = 'post', class: className } = Astro.props;
+
+const columns = { post: 'max-w-[802px]', story: 'max-w-[816px]' } as const;
+/** Top margin of a block, from its own type and the type before it. */
+function gap(type: string, prev: string | undefined): string {
+  if (!prev) return '';
+  if (type === 'image') return 'mt-[79px]';
+  if (type === 'heading' || prev === 'image') return 'mt-10';
+  return 'mt-5';
+}
+const text = 'm-0 text-[16px] leading-[27.2px]';
+---
+
+<section
+  class:list={['bg-(--color-bg,#ffffff) text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)', className]}
+  data-section="flowy-article-body"
+  id={id}
+>
+  <div class:list={['mx-auto px-[30px] py-[85px]', columns[measure]]}>
+    {
+      blocks.map((block, i) => {
+        const g = gap(block.type, blocks[i - 1]?.type);
+        if (block.type === 'heading') {
+          const H = block.level === 3 ? 'h3' : 'h2';
+          return (
+            <H
+              class:list={[
+                'm-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) font-medium',
+                block.level === 3
+                  ? 'text-[32px] leading-[40px] tracking-[-1px]'
+                  : 'text-[56px] leading-[67.2px] tracking-[-2px] max-md:text-[42px] max-md:leading-[50.4px]',
+                g,
+              ]}
+            >
+              {block.text}
+            </H>
+          );
+        }
+        if (block.type === 'image') {
+          const box = 'block aspect-[734/481] w-full max-w-[734px] object-cover';
+          return (
+            <figure class:list={['m-0', g, reveal.rise]} data-enter>
+              {block.src ? (
+                <img class={box} src={block.src} alt={block.alt} width={block.width ?? 734} height={block.height ?? 481} loading="lazy" decoding="async" />
+              ) : (
+                <div class:list={[box, 'bg-(--color-sunken-2,#efeff1)']} role="img" aria-label={block.alt || 'Photo placeholder'} />
+              )}
+              {block.caption && <figcaption class="mt-3 text-[14px] leading-[20px] text-(--color-ink-soft,#7a7678)">{block.caption}</figcaption>}
+            </figure>
+          );
+        }
+        if (block.type === 'list') {
+          return (
+            <ul class:list={[text, 'list-disc pl-5 marker:text-(--color-accent,#ee5622)', g]}>
+              {block.items.map((item) => (
+                <li class="mt-2 first:mt-0">{item}</li>
+              ))}
+            </ul>
+          );
+        }
+        const afterHeading = blocks[i - 1]?.type === 'heading';
+        return <p class:list={[text, afterHeading ? 'mt-5' : g]}>{block.text}</p>;
+      })
+    }
+  </div>
+  <SectionMotion client:idle />
+</section>

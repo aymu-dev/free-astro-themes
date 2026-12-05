@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHeading from '../sections/page-heading/PageHeading.astro';
+import FeatureTrio from '../sections/feature-trio/FeatureTrio.astro';
+import FeatureSplit from '../sections/feature-split/FeatureSplit.astro';
+import OptionsGrid from '../sections/options-grid/OptionsGrid.astro';
+import CtaBanner from '../sections/cta-banner/CtaBanner.astro';
+import { features } from '../content/features';
+import { cta } from '../content/shared';
+---
+
+<SiteLayout {...features.seo}>
+  <PageHeading {...features.heading} />
+  <FeatureTrio {...features.trio} />
+  <FeatureSplit {...features.splitBooking} />
+  <FeatureSplit {...features.splitPayment} />
+  <FeatureSplit {...features.splitLeads} />
+  <OptionsGrid {...features.options} />
+  <CtaBanner {...cta} />
+</SiteLayout>

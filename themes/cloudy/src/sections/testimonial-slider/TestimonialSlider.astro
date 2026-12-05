@@ -1,0 +1,77 @@
+---
+/**
+ * Testimonial slider: a grey rounded panel holding one testimonial at a time —
+ * a portrait with the name and role below it, then the client's logo, the
+ * quote, a divider and two figures — with round previous/next buttons in the
+ * bottom right corner. The slides loop.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback, so the section also renders in a project without them.
+ * Slider.tsx (React island, client:idle) glides between slides (buttons and
+ * the Left/Right arrow keys), keeps hidden slides inert and announces the
+ * slide in a polite live region; without JavaScript the first slide shows and
+ * the buttons stay hidden. SectionMotion.tsx (React island, client:idle) fades
+ * the panel in, rising 50px.
+ */
+import { defaultTestimonials, type Testimonial } from './content';
+import { reveal } from './reveal';
+import SectionMotion from './SectionMotion';
+import Slide from './Slide.astro';
+import Slider from './Slider';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Accessible name of the slider region. */
+  label?: string;
+  /** The slides, in order (two or more show the buttons). */
+  testimonials?: Testimonial[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, label = 'Customer stories', testimonials = defaultTestimonials, class: className } = Astro.props;
+const button =
+  'relative grid size-[30px] place-items-center rounded-full bg-(--color-bg,#ffffff) text-(--color-ink,#1c1817) [transition:background-color_0.2s,color_0.2s] before:absolute before:-inset-[7px] before:content-[""] hover:bg-(--color-ink,#1c1817) hover:text-(--color-bg,#ffffff) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe) min-[810px]:size-[55px] min-[810px]:before:inset-0';
+---
+
+<section
+  data-section="cloudy-testimonial-slider"
+  id={id}
+  aria-roledescription="carousel"
+  aria-label={label}
+  class:list={[
+    'group/slider bg-(--color-bg,#ffffff) pt-[30px] pb-[30px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) min-[810px]:pt-0 min-[810px]:pb-[50px]',
+    className,
+  ]}
+>
+  <div data-enter class:list={['mx-auto w-[calc(100%-40px)] max-w-(--container-site,81rem)', reveal.rise]}>
+    <div class="relative overflow-hidden rounded-(--radius-card,16px) bg-(--color-surface,#f8f8f8) pb-[20px] min-[810px]:min-h-[663px] min-[810px]:pb-[93px]">
+      <div
+        data-track
+        class="flex gap-[10px] [transform:translateX(calc(var(--slide,0)*(-100%_-_10px)))] [transition:transform_0.7s_cubic-bezier(0.65,0,0.35,1)] data-[instant=true]:transition-none motion-reduce:transition-none"
+      >
+        {testimonials.map((item, index) => <Slide item={item} position={`${index + 1} of ${testimonials.length}`} />)}
+      </div>
+      {
+        testimonials.length > 1 && (
+          <div class="invisible mt-[10px] flex justify-center gap-[17px] group-data-[slider=on]/slider:visible min-[810px]:absolute min-[810px]:right-8 min-[810px]:bottom-[38px] min-[810px]:mt-0">
+            <button type="button" data-prev class={button} aria-label="Previous testimonial">
+              <svg class="size-3 min-[810px]:size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3 5 8l5 5" />
+              </svg>
+            </button>
+            <button type="button" data-next class={button} aria-label="Next testimonial">
+              <svg class="size-3 min-[810px]:size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 3 5 5-5 5" />
+              </svg>
+            </button>
+          </div>
+        )
+      }
+      <p data-status aria-live="polite" class="sr-only"></p>
+    </div>
+  </div>
+  <Slider client:idle />
+  <SectionMotion client:idle />
+</section>

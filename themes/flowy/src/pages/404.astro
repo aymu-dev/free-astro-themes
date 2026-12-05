@@ -1,0 +1,9 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import NotFound from '../sections/not-found/NotFound.astro';
+import { notFound } from '../content/not-found';
+---
+
+<SiteLayout title="Page not found" description="This page could not be found." noindex>
+  <NotFound {...notFound} />
+</SiteLayout>

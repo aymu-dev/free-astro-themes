@@ -1,0 +1,84 @@
+---
+/**
+ * Page heading: the centred block at the top of inner pages. An optional indigo eyebrow, a large
+ * H1 (one string per line), a muted paragraph and an optional dark button with a lime block
+ * offset behind it (the block slides under the button on hover).
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * Motion: SectionMotion.tsx (a React island) fades the parts up one after another on load.
+ * Without JavaScript or under reduced motion everything shows in place.
+ */
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { spaces, textSizes, widths, type Space, type TextSize, type Width } from './variants';
+import { defaultText, defaultTitle, type Link } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element: h1 at the top of a page, h2 lower down. */
+  headingLevel?: 'h1' | 'h2';
+  /** Small indigo line above the heading; empty hides it. */
+  eyebrow?: string;
+  /** Heading, one string per line. */
+  title?: string[];
+  /** Paragraph under the heading; empty hides it. */
+  text?: string;
+  /** Dark button with the lime offset block; null hides it. */
+  cta?: Link | null;
+  /** Width of the text column. */
+  width?: Width;
+  /** Size of the paragraph. */
+  textSize?: TextSize;
+  /** Gap above the heading. */
+  space?: Space;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  eyebrow = '',
+  title = defaultTitle,
+  text = defaultText,
+  cta = null,
+  width = 'wide',
+  textSize = 'base',
+  space = 'base',
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const sans = 'font-(family-name:--font-sans,ui-sans-serif,system-ui,-apple-system,Segoe_UI,Roboto,sans-serif)';
+const display = 'font-(family-name:--font-display,ui-sans-serif,system-ui,-apple-system,Segoe_UI,Roboto,sans-serif)';
+const focus = 'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#ee5622)';
+---
+
+<section class:list={['bg-(--color-bg,#ffffff) px-[72px] text-center text-(--color-ink,#1e1a1c) max-[1279px]:px-10 max-[809px]:px-[30px]', sans, spaces[space], className]} data-section="flowy-page-heading" id={id}>
+  <div class:list={['mx-auto', widths[width]]}>
+    {eyebrow && <p class={`mx-0 mt-0 mb-6 text-[18px] leading-7 font-semibold text-(--color-indigo,#4040ff) max-[809px]:mb-4 ${reveal.rise}`} data-enter data-stagger="head">{eyebrow}</p>}
+    <Heading class={`m-0 ${display} text-[72px] leading-[1.15] font-medium tracking-[-3px] text-balance max-[1023px]:text-[60px] max-[809px]:text-[44px] max-[809px]:leading-[1.2] max-[809px]:tracking-[-2px] ${reveal.rise}`} data-enter data-stagger="head">
+      {title.map((line, i) => (i === 0 ? line : [<br class="max-[809px]:hidden" />, ' ', line]))}
+    </Heading>
+    {text && <p class={`mx-auto mt-[30px] mb-0 text-(--color-ink-muted,#4b4749) ${textSizes[textSize]} ${reveal.rise}`} data-enter data-stagger="head">{text}</p>}
+    {
+      cta && (
+        <div class={`mt-10 ${reveal.rise}`} data-enter data-stagger="head">
+          <a class={`group/btn relative inline-flex h-14 items-center gap-[11px] rounded-[8px] pr-4 pl-4 text-[16px] leading-6 font-medium text-(--color-on-night,#ffffff) no-underline ${focus}`} href={cta.href}>
+            <span class="absolute right-[-10px] bottom-[-10px] h-[53px] w-[178px] max-w-[calc(100%_+_10px)] rounded-[8px] bg-(--color-lime,#e6ff7f) [transition:right_0.35s_cubic-bezier(0.2,0.8,0.2,1),bottom_0.35s_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:duration-0! group-hover/btn:right-[calc(100%_-_178px)] group-hover/btn:bottom-[3px]" aria-hidden="true"></span>
+            <span class="absolute inset-0 rounded-[8px] bg-(--color-ink,#1e1a1c)" aria-hidden="true"></span>
+            <span class="relative">{cta.label}</span>
+            <svg viewBox="0 0 23 23" width="23" height="23" aria-hidden="true" class="relative fill-none stroke-current stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round]">
+              <path d="M8 15 15 8M9.5 8H15v5.5" />
+            </svg>
+          </a>
+        </div>
+      )
+    }
+  </div>
+  <!-- client:load: the heading is the first thing on the page; its content shows without JavaScript. -->
+  <SectionMotion client:load />
+</section>
+
+ 

@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from 'astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PostHeading from '../../sections/post-heading/PostHeading.astro';
+import ArticleBody from '../../sections/article-body/ArticleBody.astro';
+import StoryGrid from '../../sections/story-grid/StoryGrid.astro';
+import CtaBanner from '../../sections/cta-banner/CtaBanner.astro';
+import { posts, type Post } from '../../content/posts';
+import { blogPost } from '../../content/blog';
+import { photo, photoUrl } from '../../data/photos';
+
+export const getStaticPaths = (() => posts.map((post) => ({ params: { slug: post.slug }, props: { post } }))) satisfies GetStaticPaths;
+
+const { post } = Astro.props as { post: Post };
+const more = posts
+  .filter((p) => p.slug !== post.slug)
+  .slice(0, 3)
+  .map((p) => {
+    const cover = photo(p.cover, 311, 203, 'center');
+    return { title: p.title, href: `/blog/${p.slug}`, media: { kind: 'photo' as const, src: cover.src, alt: cover.alt } };
+  });
+---
+
+<SiteLayout title={post.title} description={post.lead} type="article" image={photoUrl(post.cover, 600, 315, 'center')}>
+  <PostHeading eyebrow={post.date} datetime={post.datetime} title={post.titleLines} lead={post.lead} />
+  <ArticleBody blocks={post.blocks} />
+  <StoryGrid {...blogPost.more} items={more} />
+  <CtaBanner {...blogPost.cta} />
+</SiteLayout>

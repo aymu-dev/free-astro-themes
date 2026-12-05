@@ -1,0 +1,70 @@
+---
+/**
+ * One plan card: name, tagline, price (cross-fades between monthly and yearly),
+ * a dark full-width button, a hairline divider, the features heading and four
+ * items with violet check circles. A grey card on the white section, no outline.
+ */
+import type { Plan } from './content';
+import { reveal } from './reveal';
+
+export interface Props {
+  plan: Plan;
+  class?: string;
+}
+
+const { plan, class: className } = Astro.props;
+const yearly = plan.yearly ?? plan.monthly;
+const swaps = plan.yearly !== undefined;
+/** Shared by both price layers; they sit in the same grid cell and cross-fade. */
+const layer = '[grid-area:1/1] transition-[opacity,visibility] duration-300 ease-out';
+---
+
+<li
+  class:list={['flex flex-col rounded-(--radius-card,16px) bg-(--color-surface,#f8f8f8) p-5 lg:p-[30px]', reveal.rise, className]}
+  data-item="plan"
+  data-enter
+  data-stagger="plans"
+>
+  <h3 class="m-0 text-[20px] leading-[34px] font-semibold text-(--color-ink,#1c1817)">{plan.name}</h3>
+  <p class="m-0 mt-1 text-[16px] leading-[27.2px] font-medium text-(--color-ink-muted,#4f4b48) opacity-60">{plan.tagline}</p>
+  <div class="mt-6 grid justify-items-start">
+    <div class:list={[layer, swaps && 'in-data-[billing=yearly]:invisible in-data-[billing=yearly]:opacity-0']}>
+      <p class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[34px] leading-[44.2px] font-semibold tracking-[-2px] text-(--color-ink,#1c1817) lg:text-[42px] lg:leading-[54.6px]">
+        {plan.monthly.amount}
+      </p>
+      <p class="m-0 mt-1 text-[14px] leading-[25.2px] text-(--color-ink-muted,#4f4b48)">{plan.monthly.note}</p>
+    </div>
+    {
+      swaps && (
+        <div class:list={[layer, 'invisible opacity-0 in-data-[billing=yearly]:visible in-data-[billing=yearly]:opacity-100']}>
+          <p class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[34px] leading-[44.2px] font-semibold tracking-[-2px] text-(--color-ink,#1c1817) lg:text-[42px] lg:leading-[54.6px]">
+            {yearly.amount}
+          </p>
+          <p class="m-0 mt-1 text-[14px] leading-[25.2px] text-(--color-ink-muted,#4f4b48)">{yearly.note}</p>
+        </div>
+      )
+    }
+  </div>
+  <a
+    class="mt-[29px] flex min-h-[52px] items-center justify-center rounded-(--radius-button,16px) bg-(--color-dark,#1c1817) px-6 text-[14px] leading-[23.8px] font-medium text-(--color-dark-ink,#ffffff) no-underline transition-[background-color] duration-200 hover:bg-[color-mix(in_srgb,var(--color-dark,#1c1817)_86%,white)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe)"
+    href={plan.cta.href}
+  >
+    {plan.cta.label}
+  </a>
+  <hr class="m-0 mt-6 h-px border-0 bg-[color-mix(in_srgb,var(--color-ink-muted,#4f4b48)_12%,transparent)]" />
+  <h4 class="m-0 mt-6 text-[18px] leading-[30.6px] font-semibold text-(--color-ink,#1c1817)">{plan.featuresTitle}</h4>
+  {plan.featuresIntro && <p class="m-0 text-[14px] leading-[25.2px] text-(--color-ink-muted,#4f4b48)">{plan.featuresIntro}</p>}
+  <ul class="m-0 mt-6 grid list-none gap-3 p-0">
+    {
+      plan.features.map((f) => (
+        <li class="flex items-start gap-2 text-[16px] leading-[27.2px] text-(--color-ink-muted,#4f4b48)">
+          <svg class="mt-[4.5px] size-[18px] flex-none text-(--color-accent,#594ffe)" viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="9" cy="9" r="9" fill="currentColor" />
+            <path d="m5.4 9.2 2.4 2.3 4.8-4.9" fill="none" stroke="var(--color-accent-ink,#ffffff)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          {f}
+        </li>
+      ))
+    }
+  </ul>
+</li>

@@ -1,0 +1,139 @@
+---
+/**
+ * Dashboard hero: a centred page title, text and a dark plus a light button
+ * over a faint peach grid, above a large app dashboard mockup (Dashboard.astro,
+ * HTML/SVG) that the section's bottom edge crops on desktop. The mockup is
+ * drawn at 1250px and scaled to the section width with a container query
+ * (`tan(atan2(100cqw, 1250px))`), so phones show the whole dashboard small.
+ * The section starts at the page top and keeps clear of a header laid over it
+ * (`headerOffset`).
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback. SectionMotion.tsx (a React island, client:load) plays the
+ * entrance on load (title, text, buttons and dashboard fade up 50px one after
+ * another) and, on desktop, slides the cropped dashboard up inside its frame as the page
+ * scrolls, revealing more of it.
+ */
+import Dashboard from './Dashboard.astro';
+import SectionMotion from './SectionMotion';
+import { dashboardDefaults, defaults, type Cta, type DashboardPhotos, type DashboardText } from './content';
+import { reveal } from './reveal';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title (h1 on a features page). */
+  headingLevel?: 'h1' | 'h2';
+  /** Centred page title. */
+  title?: string;
+  /** Centred text under the title. */
+  text?: string;
+  /** Dark button; null hides it. */
+  primary?: Cta | null;
+  /** Light button; null hides it. */
+  secondary?: Cta | null;
+  /** Labels and sample numbers in the dashboard; any part left out keeps its default. */
+  dashboard?: Partial<DashboardText>;
+  /** Round photos in the dashboard (profile, ring centre, four update rows). */
+  photos?: DashboardPhotos;
+  /** true (default) adds room at the top for a header laid over the section. */
+  headerOffset?: boolean;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  title = defaults.title,
+  text = defaults.text,
+  primary = defaults.primary,
+  secondary = defaults.secondary,
+  dashboard,
+  photos,
+  headerOffset = true,
+  class: className,
+} = Astro.props;
+
+const d: DashboardText = { ...dashboardDefaults, ...dashboard };
+const Heading = headingLevel;
+const pads = {
+  on: 'pt-[117px] lg:pt-[190px]',
+  off: 'pt-[49px] lg:pt-[98px]',
+} as const;
+const button =
+  'inline-flex h-[52px] items-center rounded-(--radius-button,16px) px-[24px] text-[14px] leading-[1.7] font-medium no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe)';
+---
+
+<section
+  class:list={[
+    'relative overflow-hidden bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817)',
+    pads[headerOffset ? 'on' : 'off'],
+    className,
+  ]}
+  data-section="cloudy-dashboard-hero"
+  id={id}
+>
+  <span
+    class="absolute inset-0 [background:linear-gradient(180deg,color-mix(in_srgb,var(--color-peach,#fbccb8)_16%,var(--color-bg,#ffffff))_0%,color-mix(in_srgb,var(--color-peach,#fbccb8)_8%,var(--color-bg,#ffffff))_55%,var(--color-bg,#ffffff)_100%)]"
+    aria-hidden="true"></span>
+  <span
+    class="absolute inset-0 [mask-image:linear-gradient(180deg,#000_0%,#000_45%,transparent_90%)] [background-image:linear-gradient(color-mix(in_srgb,var(--color-peach,#fbccb8)_45%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--color-peach,#fbccb8)_45%,transparent)_1px,transparent_1px)] [background-size:225px_113px] [background-position:75px_107px]"
+    aria-hidden="true"></span>
+  <div class="relative mx-auto w-[min(var(--container-site,81rem),100%_-_2.5rem)]">
+    <Heading
+      class:list={[
+        'm-0 text-center font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[40px] leading-[1.25] font-semibold tracking-[-2px] lg:text-[62px] lg:tracking-[-3.5px]',
+        reveal.rise,
+      ]}
+      data-enter
+      data-stagger="hero"
+    >
+      {title}
+    </Heading>
+    {
+      text && (
+        <p
+          class:list={['mx-auto mt-4 mb-0 max-w-[350px] text-center text-[18px] leading-[1.7] text-(--color-ink-muted,#4f4b48) lg:mt-[21px] lg:max-w-none', reveal.rise]}
+          data-enter
+          data-stagger="hero"
+        >
+          {text}
+        </p>
+      )
+    }
+    {
+      (primary || secondary) && (
+        <div class:list={['mt-[25px] flex flex-col items-center gap-4 lg:mt-8 lg:flex-row lg:justify-center', reveal.rise]} data-enter data-stagger="hero">
+          {primary && (
+            <a
+              class:list={[button, 'bg-(--color-dark,#1c1817) text-(--color-dark-ink,#ffffff) [transition:background-color_0.2s] hover:bg-[color-mix(in_srgb,var(--color-dark,#1c1817)_85%,#ffffff)]']}
+              href={primary.href}
+            >
+              {primary.label}
+            </a>
+          )}
+          {secondary && (
+            <a
+              class:list={[button, 'bg-(--color-bg,#ffffff) text-(--color-ink,#1c1817) [transition:background-color_0.2s] hover:bg-(--color-surface-2,#efefef)']}
+              href={secondary.href}
+            >
+              {secondary.label}
+            </a>
+          )}
+        </div>
+      )
+    }
+    <div class:list={['mt-[47px] lg:mt-[74px]', reveal.rise]} data-enter data-stagger="hero">
+      <div class="@container relative mx-auto aspect-[1250/875] max-w-[1250px] overflow-hidden lg:aspect-auto lg:h-[665px]">
+        <div
+          class="absolute top-0 left-0 origin-top-left [scale:tan(atan2(100cqw,1250px))] lg:in-data-[motion=on]:translate-y-[calc(min(0px,var(--scroll-progress,0.44)*-140px_+_62px))]"
+          data-parallax
+        >
+          <Dashboard text={d} photos={photos} />
+        </div>
+      </div>
+    </div>
+  </div>
+  <SectionMotion client:load />
+</section>

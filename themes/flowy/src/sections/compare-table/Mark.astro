@@ -1,0 +1,21 @@
+---
+/** One compare-table cell: a green check (true), a red cross (false) or a text value. */
+export interface Props {
+  value: boolean | string;
+}
+const { value } = Astro.props;
+---
+
+{
+  value === true ? (
+    <svg class="size-5 fill-none stroke-(--color-success,#22c55e) stroke-[1.7] [stroke-linecap:round] [stroke-linejoin:round]" viewBox="0 0 20 20" role="img" aria-label="Included">
+      <path d="m4 10.5 4 4 8-9" />
+    </svg>
+  ) : value === false ? (
+    <svg class="size-5 fill-none stroke-(--color-danger,#ef4444) stroke-[1.7] [stroke-linecap:round]" viewBox="0 0 20 20" role="img" aria-label="Not included">
+      <path d="m5 5 10 10M15 5 5 15" />
+    </svg>
+  ) : (
+    <span class="text-[16px] leading-6 font-medium">{value}</span>
+  )
+}

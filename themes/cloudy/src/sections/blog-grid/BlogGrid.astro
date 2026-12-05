@@ -1,0 +1,116 @@
+---
+/**
+ * Blog grid: a centred 62px title and line, then a three-column grid of posts
+ * (rounded cover photo, orange date, two-line title) and a dark "Load More"
+ * button that reveals the posts after the first `initial`.
+ *
+ * Tailwind utilities only; colours, fonts and radii read the theme tokens with a
+ * fallback. Two React islands (client:idle): LoadMore.tsx hides the extra posts
+ * and runs the button (without JavaScript every post shows and the button stays
+ * hidden); SectionMotion.tsx fades the heading and the cards up 50px, staggered,
+ * as they scroll in.
+ */
+import LoadMore from './LoadMore';
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { defaultLoadMore, defaultPosts, defaultText, defaultTitle, type PostCard } from './content';
+
+export interface Props {
+  id?: string;
+  /** Heading element for the title: h1 when the section opens the page. */
+  headingLevel?: 'h1' | 'h2';
+  title?: string;
+  text?: string;
+  posts?: PostCard[];
+  /** Posts shown before "Load More" is pressed; the rest load in steps of `step`. */
+  initial?: number;
+  step?: number;
+  /** Button label; empty shows every post with no button. */
+  loadMore?: string;
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  title = defaultTitle,
+  text = defaultText,
+  posts = defaultPosts,
+  initial = 6,
+  step = 3,
+  loadMore = defaultLoadMore,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const paged = Boolean(loadMore) && posts.length > initial;
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) px-[30px] pt-10 pb-20 font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#1c1817) lg:pt-[88px] lg:pb-[120px]',
+    className,
+  ]}
+  data-section="cloudy-blog-grid"
+  id={id}
+>
+  <div class="mx-auto max-w-(--container-site,81rem)">
+    <header class:list={['text-center', reveal.rise]} data-enter>
+      <Heading
+        class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[40px] leading-[50px] font-semibold tracking-[-2px] lg:text-[62px] lg:leading-[77.5px] lg:tracking-[-3.5px]"
+      >
+        {title}
+      </Heading>
+      {text && <p class="m-0 mt-3 text-[16px] leading-[27.2px] font-medium text-(--color-ink-muted,#4f4b48)">{text}</p>}
+    </header>
+    <ul class="m-0 mt-12 grid list-none gap-x-6 gap-y-10 p-0 md:grid-cols-2 lg:mt-[74px] lg:grid-cols-3 lg:gap-y-6">
+      {
+        posts.map((post, i) => (
+          <li class={reveal.rise} data-item="post" data-enter data-stagger="posts" data-more={paged && i >= initial ? '' : undefined}>
+            <a
+              class="group block rounded-(--radius-card,16px) text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-accent,#594ffe)"
+              href={post.href}
+            >
+              <span class="block aspect-[416/286] overflow-hidden rounded-(--radius-card,16px) bg-(--color-surface-2,#efefef)">
+                {post.image && (
+                  <img
+                    class="block size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    src={post.image}
+                    alt={post.imageAlt ?? ''}
+                    width="416"
+                    height="286"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </span>
+              <time class="mt-4 block text-[16px] leading-[27.2px] font-medium text-(--color-orange,#fb611f)" datetime={post.datetime}>
+                {post.date}
+              </time>
+              <h3 class="m-0 mt-2 text-[20px] leading-[34px] font-semibold text-(--color-ink,#1c1817) decoration-1 underline-offset-4 group-hover:underline">
+                {post.title}
+              </h3>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    {
+      paged && (
+        <div class="mt-6 flex justify-center">
+          <button
+            type="button"
+            class="inline-flex h-14 cursor-pointer items-center rounded-[10px] border-0 bg-(--color-dark,#1c1817) px-5 text-[14px] leading-[23.8px] font-semibold text-(--color-dark-ink,#ffffff) transition-[background-color] duration-200 hover:bg-[color-mix(in_srgb,var(--color-dark,#1c1817)_86%,white)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent,#594ffe)"
+            data-load-more
+            data-step={step}
+            hidden
+          >
+            {loadMore}
+          </button>
+        </div>
+      )
+    }
+  </div>
+  {paged && <LoadMore client:idle />}
+  <SectionMotion client:idle />
+</section>

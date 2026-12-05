@@ -1,0 +1,52 @@
+---
+/**
+ * The shell every marketing page uses: BaseLayout (head, skip link, landmarks) with the site
+ * header and footer filled in from src/data/site.ts. Pages put their sections in the default slot.
+ *
+ *   <SiteLayout title="Pricing" description="…">
+ *     <PageHeading {...pricing.heading} />
+ *     …
+ *   </SiteLayout>
+ *
+ * `footer="dark"` switches to the compact dark footer (Home v1); `bare` drops the header and
+ * footer (sign-in and sign-up pages).
+ */
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../sections/site-header/SiteHeader.astro';
+import SiteFooter from '../sections/site-footer/SiteFooter.astro';
+import { site, header, footer, contact } from '../data/site';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  /** Footer style: the light footer with link columns, or the compact dark one. */
+  footer?: 'light' | 'dark';
+  /** Leave out the header and footer (auth pages). */
+  bare?: boolean;
+}
+
+const { footer: footerVariant = 'light', bare = false, ...seo } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<BaseLayout {...seo}>
+  {!bare && <SiteHeader slot="header" brand={site.name} homeHref={site.homeHref} {...header} currentPath={currentPath} />}
+  <slot />
+  {
+    !bare && (
+      <SiteFooter
+        slot="footer"
+        variant={footerVariant}
+        brand={site.name}
+        homeHref={site.homeHref}
+        {...footer}
+        email={contact.email}
+        address={contact.address}
+      />
+    )
+  }
+</BaseLayout>

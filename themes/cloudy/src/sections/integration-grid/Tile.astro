@@ -1,0 +1,26 @@
+---
+/** One 80px app tile: the glyph on a grey rounded square, the app name for screen readers. */
+import { glyphs } from './glyphs';
+import type { IntegrationApp } from './content';
+
+export interface Props {
+  app: IntegrationApp;
+}
+
+const { app } = Astro.props;
+---
+
+<li class="grid size-20 shrink-0 place-items-center rounded-(--radius-card,16px) bg-(--color-surface,#f8f8f8)">
+  <svg class="size-10" viewBox="0 0 40 40" aria-hidden="true">
+    {
+      glyphs[app.glyph].map((shape) =>
+        'stroke' in shape && shape.stroke ? (
+          <path d={shape.d} fill="none" stroke={shape.stroke} stroke-width={'width' in shape && shape.width ? shape.width : 3.2} stroke-linecap="round" stroke-linejoin="round" />
+        ) : (
+          <path d={shape.d} fill={'fill' in shape ? shape.fill : undefined} />
+        ),
+      )
+    }
+  </svg>
+  <span class="sr-only">{app.name}</span>
+</li>

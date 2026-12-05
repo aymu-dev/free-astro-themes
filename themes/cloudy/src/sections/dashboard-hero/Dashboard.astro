@@ -1,0 +1,235 @@
+---
+/**
+ * App dashboard mockup, drawn in HTML/SVG at a fixed 1250 × 875px (the section
+ * scales it to its width): a light grey frame around a white sidebar (logo,
+ * seven nav items with icons, a divider) and a grey workspace with a greeting,
+ * top bar icons and avatar, a skill bar chart, a connections ring chart, a
+ * list of latest updates with avatars, a project delivery line chart with a
+ * tooltip, and two small number cards. No shadows: cards are white on the
+ * grey workspace. Gradient ids carry a per-instance suffix.
+ */
+import type { DashboardPhotos, DashboardText } from './content';
+
+export interface Props {
+  text: DashboardText;
+  photos?: DashboardPhotos;
+}
+
+const { text, photos = {} } = Astro.props;
+const uid = `dh${Math.random().toString(36).slice(2, 7)}`;
+
+const card = 'absolute rounded-[12px] bg-(--color-bg,#ffffff)';
+const soft = 'text-(--color-ink-soft,#6f6a66)';
+const avatar = 'block overflow-hidden rounded-[50%] bg-(--color-surface-2,#efefef)';
+/** Nav rows: top offset of each item (the divider sits between the 4th and 5th). */
+const navTops = [137, 194, 251, 308, 424, 481, 538];
+/** Nav icons, 20px line icons. */
+const icons = [
+  'M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z',
+  'M7 7h6v6H7zM7 7V5a2 2 0 1 0-2 2h2zm6 0V5a2 2 0 1 1 2 2h-2zm0 6v2a2 2 0 1 0 2-2h-2zM7 13v2a2 2 0 1 1-2-2h2z',
+  'M7.5 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 17c0-3 2.5-5 5.5-5S13 14 13 17M13 3.3a3 3 0 0 1 0 5.4M15 12.3c1.8.6 3 2.3 3 4.7',
+  'M2.5 6.5h15v10h-15zM7 6.5V4h6v2.5M7 6.5v10M13 6.5v10',
+  'M4 2.5h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8l1.2-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A15 15 0 0 1 2.5 4.1 1.5 1.5 0 0 1 4 2.5z',
+  'M2.5 5a1.5 1.5 0 0 1 1.5-1.5h4l1.8 2H16A1.5 1.5 0 0 1 17.5 7v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 15z',
+  'M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM10 1.8l1.3 2.3 2.6-.5.6 2.6 2.4 1.2-1 2.4 1 2.4-2.4 1.2-.6 2.6-2.6-.5L10 18.2l-1.3-2.2-2.6.5-.6-2.6-2.4-1.2 1-2.4-1-2.4 2.4-1.2.6-2.6 2.6.5z',
+];
+/** Skill bars: tallest value is 89px. */
+const max = Math.max(...text.skills.bars.map((b) => b.value), 1);
+const barFills = [
+  'bg-(--color-surface,#f8f8f8)',
+  'bg-(--color-orange,#fb611f)',
+  'bg-(--color-ink,#1c1817)',
+  'bg-(--color-accent,#594ffe)',
+];
+const chipFills = [
+  'bg-(--color-surface,#f8f8f8) text-(--color-ink,#1c1817)',
+  'bg-(--color-orange,#fb611f) text-(--color-orange-ink,#ffffff)',
+  'bg-(--color-ink,#1c1817) text-(--color-bg,#ffffff)',
+  'bg-[#5ca3a6] text-(--color-bg,#ffffff)',
+];
+const statDots = ['bg-(--color-ink,#1c1817)', 'bg-(--color-orange,#fb611f)', 'bg-[#f9c86a]'];
+const updates = photos.updates ?? [];
+---
+
+<div class="relative h-[875px] w-[1250px] rounded-[30px] bg-[color-mix(in_srgb,var(--color-ink,#1c1817)_6%,var(--color-bg,#ffffff))] p-[10px] text-(--color-ink,#1c1817)">
+  <div class="relative size-full overflow-hidden rounded-[22px] bg-(--color-surface,#f8f8f8)">
+    <!-- Sidebar -->
+    <div class="absolute inset-y-0 left-0 w-[239px] bg-(--color-bg,#ffffff)">
+      <p class="absolute top-[28px] left-[23px] m-0 flex items-center gap-[6px] text-[22px] leading-[30px] font-medium tracking-[-1px]">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <g fill="var(--color-orange,#fb611f)">
+            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => <rect x="12.6" y="1" width="2.8" height="9.5" rx="1.4" transform={`rotate(${a} 14 14)`} />)}
+          </g>
+        </svg>
+        {text.brand}
+      </p>
+      <ul class="m-0 list-none p-0">
+        {
+          text.nav.map((label, i) => (
+            <li
+              class:list={[
+                'absolute left-[23px] flex h-[20px] items-center gap-[14px] text-[16px] leading-[20px]',
+                i === text.active ? 'text-(--color-orange,#fb611f)' : '',
+              ]}
+              style={`top:${navTops[i] ?? 137 + i * 57}px`}
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                <path d={icons[i % icons.length]} fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {label}
+            </li>
+          ))
+        }
+      </ul>
+      <span class="absolute top-[376px] left-[23px] block h-px w-[192px] bg-(--color-line,#ececec)"></span>
+    </div>
+
+    <!-- Top bar -->
+    <p class="absolute top-[28px] left-[278px] m-0 text-[20px] leading-[28px] font-semibold">{text.greeting}</p>
+    <p class:list={['absolute top-[62px] left-[278px] m-0 text-[14px] leading-[20px]', soft]}>{text.subline}</p>
+    <svg class="absolute top-[33px] left-[1033px]" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M14 14l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </svg>
+    <svg class="absolute top-[33px] left-[1078px]" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M5 8a5 5 0 0 1 10 0v4l1.5 2.5h-13L5 12zM8 17a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+    </svg>
+    <span class:list={['absolute top-[21px] left-[1128px] size-[44px]', avatar]}>
+      {photos.profile && <img class="block size-full object-cover" src={photos.profile} alt="" width="44" height="44" decoding="async" />}
+    </span>
+    <svg class="absolute top-[39px] left-[1189px]" width="9" height="6" viewBox="0 0 9 6" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+
+    <!-- Skill strength -->
+    <div class:list={[card, 'top-[113px] left-[279px] h-[295px] w-[310px]']}>
+      <p class="absolute top-[18px] left-[20px] m-0 text-[15px] leading-[22px] font-medium">{text.skills.title}</p>
+      {
+        text.skills.bars.map((b, i) => {
+          const h = Math.max(18, Math.round((b.value / max) * 89));
+          return (
+            <>
+              <span class:list={['absolute w-[56px] text-center text-[10px] leading-[12px]', soft]} style={`left:${22 + i * 70}px;top:${170 - h - 18}px`}>
+                {b.value}
+              </span>
+              <span class:list={['absolute block w-[56px] rounded-t-[3px]', barFills[i % 4]]} style={`left:${22 + i * 70}px;top:${170 - h}px;height:${h}px`} />
+              <span class:list={['absolute top-[176px] w-[56px] text-center text-[10px] leading-[12px]', soft]} style={`left:${22 + i * 70}px`}>
+                {b.key}
+              </span>
+            </>
+          );
+        })
+      }
+      {
+        text.skills.bars.map((b, i) => (
+          <span class="absolute flex items-center gap-[12px] text-[12px] leading-[22px]" style={`left:${i % 2 ? 171 : 20}px;top:${i < 2 ? 212 : 245}px`}>
+            <span class:list={['grid size-[22px] place-items-center rounded-[4px] text-[10px]', chipFills[i % 4]]}>{b.key}</span>
+            {b.label}
+          </span>
+        ))
+      }
+    </div>
+
+    <!-- Connections -->
+    <div class:list={[card, 'top-[113px] left-[610px] h-[295px] w-[310px]']}>
+      <p class="absolute top-[18px] left-[20px] m-0 text-[15px] leading-[22px] font-medium">{text.connections.title}</p>
+      <p class:list={['absolute top-[21px] right-[20px] m-0 flex items-center gap-[5px] text-[11px] leading-[16px]', soft]}>
+        {text.connections.range}
+        <svg width="7" height="5" viewBox="0 0 7 5" aria-hidden="true"><path d="M1 1l2.5 2.5L6 1" fill="none" stroke="currentColor" stroke-width="1.1" /></svg>
+      </p>
+      {
+        text.connections.stats.map((s, i) => (
+          <span class="absolute left-[20px]" style={`top:${76 + i * 78}px`}>
+            <span class:list={['flex items-center gap-[4px] text-[13px] leading-[20px]', soft]}>
+              <span class:list={['block size-[7px] rounded-[50%]', statDots[i % 3]]} />
+              {s.label}
+            </span>
+            <span class="mt-[6px] block text-[15px] leading-[20px] font-medium">{s.value}</span>
+          </span>
+        ))
+      }
+      <svg class="absolute top-[78px] left-[107px]" width="184" height="184" viewBox="0 0 184 184" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${uid}-teal`} x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#5ca3a6" />
+            <stop offset="0.7" stop-color="#9cc8ca" />
+            <stop offset="1" stop-color="#5ca3a6" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id={`${uid}-orange`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fb611f" stop-opacity="0.1" />
+            <stop offset="0.5" stop-color="#fb611f" />
+            <stop offset="1" stop-color="#fb611f" stop-opacity="0.1" />
+          </linearGradient>
+        </defs>
+        <circle cx="92" cy="92" r="86" fill="none" stroke={`url(#${uid}-teal)`} stroke-width="2" />
+        <path d="M92 24a68 68 0 0 1 0 136" fill="none" stroke={`url(#${uid}-orange)`} stroke-width="2.5" />
+        <circle cx="92" cy="92" r="46" fill="none" stroke="#ececec" stroke-width="2" />
+        <circle cx="6" cy="57" r="5" fill="var(--color-accent,#594ffe)" />
+        <circle cx="136" cy="76" r="5" fill="var(--color-ink,#1c1817)" />
+        <circle cx="79" cy="159" r="5" fill="var(--color-orange,#fb611f)" />
+      </svg>
+      <span class:list={['absolute top-[144px] left-[173px] size-[52px]', avatar]}>
+        {photos.contact && <img class="block size-full object-cover" src={photos.contact} alt="" width="52" height="52" decoding="async" />}
+      </span>
+    </div>
+
+    <!-- Latest updates -->
+    <p class="absolute top-[110px] left-[942px] m-0 text-[16px] leading-[24px] font-medium">{text.updates.title}</p>
+    <ul class="absolute top-[147px] left-[942px] m-0 grid w-[258px] list-none gap-[11px] p-0">
+      {
+        text.updates.items.map((u, i) => (
+          <li class="flex h-[46px] items-center gap-[10px] rounded-[6px] bg-(--color-bg,#ffffff) px-[10px]">
+            <span class:list={['size-[30px] flex-none', avatar]}>
+              {updates[i] && <img class="block size-full object-cover" src={updates[i]} alt="" width="30" height="30" decoding="async" />}
+            </span>
+            <span class="min-w-0">
+              <span class="block truncate text-[11px] leading-[14px] font-medium">{u.text}</span>
+              <span class:list={['block text-[7px] leading-[10px]', soft]}>{u.date}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="absolute top-[382px] left-[943px] m-0 text-[12px] leading-[16px] font-medium">{text.updates.more}</p>
+
+    <!-- Project delivery -->
+    <div class:list={[card, 'top-[430px] left-[279px] h-[470px] w-[641px]']}>
+      <p class="absolute top-[20px] left-[20px] m-0 text-[15px] leading-[22px] font-medium">{text.delivery.title}</p>
+      <p class:list={['absolute top-[22px] right-[24px] m-0 flex gap-[38px] text-[11px] leading-[18px]', soft]}>
+        <span class="flex items-center gap-[8px]"><span class="block size-[8px] rounded-[50%] bg-(--color-orange,#fb611f)" />{text.delivery.legend[0]}</span>
+        <span class="flex items-center gap-[8px]"><span class="block size-[8px] rounded-[50%] bg-(--color-ink,#1c1817)" />{text.delivery.legend[1]}</span>
+      </p>
+      {
+        text.delivery.ticks.map((t, i) => (
+          <span class:list={['absolute left-[20px] text-[10px] leading-[14px]', soft]} style={`top:${77 + i * 36.5}px`}>
+            {t}
+          </span>
+        ))
+      }
+      <svg class="absolute top-[60px] left-[56px]" width="570" height="200" viewBox="0 0 570 200" aria-hidden="true">
+        {[24, 60.5, 97, 133.5, 170].map((y) => <line x1="0" x2="570" y1={y} y2={y} stroke="#efefef" stroke-width="1" />)}
+        <path d="M335 105V200" stroke="#d9d9d9" stroke-width="1" stroke-dasharray="3 3" />
+        <path d="M4 158C34 150 60 128 90 128s70 6 92 12 46 44 70 40 50-62 83-75 46 20 63 26 30-10 54-18 64 6 76 22" fill="none" stroke="#e6e6e6" stroke-width="2.5" />
+        <path d="M4 139C34 131 64 112 94 112s74 8 96 14 38 32 58 32 52-44 87-53 44 16 64 24 32-12 56-18 64 6 82 16" fill="none" stroke="var(--color-orange,#fb611f)" stroke-width="3" stroke-linecap="round" />
+        <circle cx="335" cy="105" r="5" fill="var(--color-orange,#fb611f)" stroke="#fde3d6" stroke-width="3" />
+      </svg>
+      <div class="absolute top-[71px] left-[338px] grid w-[104px] gap-[6px] rounded-[8px] bg-(--color-surface,#f8f8f8) px-[12px] py-[10px] text-[11px] leading-[16px]">
+        <span class="flex items-center gap-[7px]"><span class="block size-[10px] rounded-[50%] bg-(--color-orange,#fb611f)" />{text.delivery.tip[0]}</span>
+        <span class="flex items-center gap-[7px]"><span class="block size-[10px] rounded-[50%] bg-(--color-ink,#1c1817)" />{text.delivery.tip[1]}</span>
+      </div>
+    </div>
+
+    <!-- Number cards -->
+    <div class:list={[card, 'top-[430px] left-[942px] h-[134px] w-[258px]']}>
+      <p class="absolute top-[20px] left-[24px] m-0 text-[22px] leading-[30px]">{text.top.value}</p>
+      <p class="absolute top-[72px] left-[24px] m-0 text-[15px] leading-[22px] font-medium">{text.top.title}</p>
+      <p class="absolute top-[100px] left-[24px] m-0 text-[11px] leading-[16px]">{text.top.note}</p>
+    </div>
+    <div class:list={[card, 'top-[585px] left-[942px] h-[134px] w-[258px]']}>
+      <p class="absolute top-[20px] left-[24px] m-0 text-[22px] leading-[30px]">{text.hires.value}</p>
+      <p class="absolute top-[72px] left-[24px] m-0 text-[15px] leading-[22px] font-medium">{text.hires.title}</p>
+      <p class="absolute top-[100px] left-[24px] m-0 text-[11px] leading-[16px]">{text.hires.note}</p>
+    </div>
+    <div class:list={[card, 'top-[740px] left-[942px] h-[134px] w-[258px]']}>
+      <p class="absolute top-[20px] left-[24px] m-0 text-[22px] leading-[30px]">{text.top.value}</p>
+      <p class="absolute top-[72px] left-[24px] m-0 text-[15px] leading-[22px] font-medium">{text.top.title}</p>
+    </div>
+  </div>
+</div>

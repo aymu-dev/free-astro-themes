@@ -1,0 +1,133 @@
+---
+/**
+ * Post heading: the top of a blog post or customer story. A small orange eyebrow (the publish date)
+ * or a company logo, a large two-line title and a lead paragraph, with a hairline under the section.
+ * `layout="center"` centres everything in an 840px column (blog post); `layout="left"` aligns it
+ * left in a 756px column (customer story, usually with a logo).
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (a React island) rises the parts in one after another on load.
+ */
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { layouts, type Layout } from './variants';
+import { defaultEyebrow, defaultTitle, defaultLead } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h1' | 'h2';
+  /** Column layout: centred (blog post) or left-aligned (customer story). */
+  layout?: Layout;
+  /** Small orange line above the title, e.g. the publish date. Empty hides it (the left layout has none by default). */
+  eyebrow?: string;
+  /** Machine-readable date (YYYY-MM-DD); when set, the eyebrow renders as a time element. */
+  datetime?: string;
+  /** Company logo above the title (an image). For an inline SVG logo use the `logo` slot instead. */
+  logo?: { src: string; alt: string; width?: number; height?: number } | null;
+  /** Title; each array item is one line on wide screens. */
+  title?: string | string[];
+  /** Lead paragraph under the title. Empty hides it. */
+  lead?: string;
+  /** Hairline under the section. */
+  divider?: boolean;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  layout = 'center',
+  eyebrow = Astro.props.layout === 'left' ? '' : defaultEyebrow,
+  datetime,
+  logo = null,
+  title = defaultTitle,
+  lead = defaultLead,
+  divider = true,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const lines = Array.isArray(title) ? title : [title];
+const l = layouts[layout];
+const hasLogoSlot = Astro.slots.has('logo');
+---
+
+<section
+  class:list={[
+    'bg-(--color-bg,#ffffff) text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)',
+    divider && 'border-b border-(--color-line,#e4e4e6)',
+    className,
+  ]}
+  data-section="flowy-post-heading"
+  id={id}
+>
+  <div class:list={['mx-auto flex flex-col pt-[107px] pb-[77px] max-md:pt-2 max-md:pb-6', l.inner]}>
+    {
+      hasLogoSlot ? (
+        <div class:list={['mb-8 flex h-[41px] items-center', reveal.rise]} data-enter data-stagger="head">
+          <slot name="logo" />
+        </div>
+      ) : (
+        logo && (
+          <img
+            class:list={['mb-8 block h-[41px] w-auto', reveal.rise]}
+            src={logo.src}
+            alt={logo.alt}
+            width={logo.width ?? 171}
+            height={logo.height ?? 41}
+            data-enter
+            data-stagger="head"
+          />
+        )
+      )
+    }
+    {
+      eyebrow &&
+        (datetime ? (
+          <time
+            class:list={['mb-8 block text-[18px] leading-[28px] font-medium text-(--color-accent,#ee5622)', reveal.rise]}
+            datetime={datetime}
+            data-enter
+            data-stagger="head"
+          >
+            {eyebrow}
+          </time>
+        ) : (
+          <p class:list={['m-0 mb-8 text-[18px] leading-[28px] font-medium text-(--color-accent,#ee5622)', reveal.rise]} data-enter data-stagger="head">
+            {eyebrow}
+          </p>
+        ))
+    }
+    <Heading
+      class:list={[
+        'm-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[72px] leading-[82.8px] font-medium tracking-[-3px] max-md:text-[44px] max-md:leading-[52.8px]',
+        l.title,
+        reveal.rise,
+      ]}
+      data-enter
+      data-stagger="head"
+    >
+      {lines.map((line, i) => (
+        <Fragment>
+          {i > 0 && ' '}
+          <span class="md:block">{line}</span>
+        </Fragment>
+      ))}
+    </Heading>
+    {
+      lead && (
+        <p
+          class:list={['m-0 mt-8 text-[20px] leading-[36px] max-md:text-[16px] max-md:leading-[28.8px]', l.lead, reveal.rise]}
+          data-enter
+          data-stagger="head"
+        >
+          {lead}
+        </p>
+      )
+    }
+  </div>
+  <SectionMotion client:load />
+</section>

@@ -1,0 +1,80 @@
+---
+/**
+ * Post list: a single column of wide post cards, each a photo on the left and the title with the
+ * publish date on the right (the photo sits on top below 768px). The whole card links to the post.
+ * Cards are a light grey tone on the white page (no outlines).
+ *
+ * Styling is Tailwind utilities only; colours, radii and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (a React island) rises the cards in one after another as they scroll into view.
+ */
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { defaultPosts } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for each post title (h2 under the page's h1, h3 under another h2). */
+  headingLevel?: 'h2' | 'h3';
+  /** The posts, newest first. `date` is shown as written; `datetime` (YYYY-MM-DD) feeds the time element. */
+  posts?: { title: string; href: string; date: string; datetime?: string; photo?: string; photoAlt?: string }[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, headingLevel = 'h2', posts = defaultPosts, class: className } = Astro.props;
+const Title = headingLevel;
+const media = 'block h-[225px] w-[410px] shrink-0 object-cover max-md:h-[150px] max-md:w-full';
+---
+
+<section
+  class:list={['bg-(--color-bg,#ffffff) text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)', className]}
+  data-section="flowy-post-list"
+  id={id}
+>
+  <div class="mx-auto max-w-[992px] px-[30px] pt-[100px] pb-[126px] max-md:pt-[60px] max-md:pb-[80px]">
+    <ul class="m-0 flex list-none flex-col gap-10 p-0" role="list">
+      {
+        posts.map((post) => (
+          <li
+            class:list={[
+              'group relative flex items-stretch overflow-hidden rounded-[8px] bg-(--color-sunken,#f7f7f8) max-md:flex-col has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-3 has-[a:focus-visible]:outline-(--color-accent,#ee5622) has-[a:focus-visible]:outline-solid',
+              reveal.rise,
+            ]}
+            data-item="post"
+            data-enter
+            data-stagger="posts"
+          >
+            {post.photo ? (
+              <img
+                class:list={[media, 'transition-transform duration-500 ease-out group-hover:scale-[1.03]']}
+                src={post.photo}
+                alt={post.photoAlt ?? ''}
+                width="410"
+                height="225"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <div class:list={[media, 'bg-(--color-sunken-2,#efeff1)']} role="img" aria-label={post.photoAlt || 'Photo placeholder'} />
+            )}
+            <div class="flex min-w-0 flex-1 flex-col justify-between gap-[42px] p-6">
+              <Title class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[24px] leading-[32px] font-medium">
+                <a
+                  class="text-inherit no-underline decoration-1 underline-offset-4 group-hover:underline after:absolute after:inset-0 focus-visible:outline-none"
+                  href={post.href}
+                >
+                  {post.title}
+                </a>
+              </Title>
+              <time class="block text-[14px] leading-[20px] font-semibold text-(--color-ink-soft,#7a7678)" datetime={post.datetime}>
+                {post.date}
+              </time>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <SectionMotion client:idle />
+</section>

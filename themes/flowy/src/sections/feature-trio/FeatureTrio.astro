@@ -1,0 +1,56 @@
+---
+/**
+ * Feature trio: three short features in a row, each a 60px two-tone icon to the left of a bold
+ * title and a short paragraph. Stacks into one column below 810px.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * Motion: SectionMotion.tsx (a React island) fades the three items up one after another.
+ * Without JavaScript or under reduced motion everything shows in place.
+ */
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { icons, toneFill } from './icons';
+import { defaultItems, type FeatureItem } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for each item title (h2 when nothing else heads the area). */
+  headingLevel?: 'h2' | 'h3';
+  /** The features, three in a row. */
+  items?: FeatureItem[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, headingLevel = 'h3', items = defaultItems, class: className } = Astro.props;
+
+const Heading = headingLevel;
+const sans = 'font-(family-name:--font-sans,ui-sans-serif,system-ui,-apple-system,Segoe_UI,Roboto,sans-serif)';
+---
+
+<section class:list={['bg-(--color-bg,#ffffff) px-[72px] py-[111px] text-(--color-ink,#1e1a1c) max-[1279px]:px-10 max-[809px]:px-[30px] max-[809px]:py-16', sans, className]} data-section="flowy-feature-trio" id={id}>
+  <ul class="mx-auto m-0 grid max-w-[1296px] list-none grid-cols-3 gap-x-[84px] gap-y-10 p-0 max-[1199px]:gap-x-10 max-[809px]:grid-cols-1" role="list">
+    {
+      items.map((item) => {
+        const icon = icons[item.icon];
+        return (
+          <li class={`flex items-start gap-4 ${reveal.rise}`} data-item="feature" data-enter data-stagger="features">
+            <svg viewBox="0 0 60 60" width="60" height="60" aria-hidden="true" class="h-[61px] w-[60px] shrink-0">
+              <path d={icon.fill} class={toneFill[icon.tone]} />
+              <path d={icon.line} class="fill-none stroke-(--color-ink,#1e1a1c) stroke-3 [stroke-linecap:round] [stroke-linejoin:round]" />
+            </svg>
+            <div class="max-w-[300px]">
+              <Heading class="m-0 text-[20px] leading-[1.5] font-semibold">{item.title}</Heading>
+              <p class="mx-0 mt-4 mb-0 text-[16px] leading-[1.7]">{item.text}</p>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <!-- client:idle: the items show without JavaScript; motion only adds the fade-up. -->
+  <SectionMotion client:idle />
+</section>
+
+ 

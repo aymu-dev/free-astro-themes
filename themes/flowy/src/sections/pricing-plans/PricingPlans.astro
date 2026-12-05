@@ -1,0 +1,126 @@
+---
+/**
+ * Pricing plans: a Monthly / Yearly radio switch over three plan cards. Each card has a tinted top
+ * band (name and text), the price with its unit, a dark button with an arrow, a list title and a
+ * checklist with orange checks. The featured plan's top band is dark.
+ *
+ * The switch is two native radio inputs; the prices swap with CSS (`group-has-[…:checked]`), so it
+ * works without JavaScript and with the keyboard (arrow keys move between the radios).
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ * SectionMotion.tsx (a React island) fades the switch and the cards up as they scroll in.
+ */
+import SectionMotion from './SectionMotion';
+import { reveal } from './reveal';
+import { defaultPeriods, defaultPlans } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. Also names the radio group. */
+  id?: string;
+  /** Labels of the two billing periods and the saving note after the yearly one. */
+  periods?: { monthly: string; yearly: string; note?: string };
+  /** The plan cards, in order. `featured` gives the card a dark top band. */
+  plans?: {
+    name: string;
+    text: string;
+    monthly: string;
+    yearly: string;
+    unit: string;
+    cta: { label: string; href: string };
+    listTitle: string;
+    features: string[];
+    featured?: boolean;
+  }[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const { id, periods = defaultPeriods, plans = defaultPlans, class: className } = Astro.props;
+const group = `${id ?? 'plans'}-period`;
+const radio =
+  'size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-(--color-line,#e4e4e6) bg-(--color-bg,#ffffff) [transition:border-color_0.2s] checked:border-(--color-accent,#ee5622) checked:[background:radial-gradient(circle,#ffffff_0_3.5px,var(--color-accent,#ee5622)_4px)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink,#1e1a1c)';
+---
+
+<section
+  class:list={[
+    'group/plans bg-(--color-bg,#ffffff) text-(--color-ink,#1e1a1c) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)',
+    className,
+  ]}
+  data-section="flowy-pricing-plans"
+  id={id}
+>
+  <div class="mx-auto max-w-[1188px] px-[30px] pt-[72px] max-[809px]:pt-[39px]">
+    <fieldset
+      class:list={['m-0 flex flex-wrap items-center justify-center gap-x-[14px] gap-y-[7px] border-0 p-0 max-[809px]:flex-col', reveal.rise]}
+      data-enter
+    >
+      <legend class="sr-only">Billing period</legend>
+      <label class="flex cursor-pointer items-center gap-[7px] text-[16px] leading-[1.7]" data-item="feature">
+        <input class={radio} type="radio" name={group} value="monthly" checked />
+        {periods.monthly}
+      </label>
+      <label class="flex cursor-pointer items-center gap-[7px] text-[16px] leading-[1.7]" data-item="feature">
+        <input class={radio} type="radio" name={group} value="yearly" data-yearly-radio />
+        {periods.yearly}
+        {periods.note && <span class="ml-[6px] text-[14px] leading-[20px] font-medium text-(--color-accent,#ee5622)">{periods.note}</span>}
+      </label>
+    </fieldset>
+
+    <ul
+      class="m-0 mt-[29px] grid list-none grid-cols-3 gap-10 p-0 max-[1199px]:gap-6 max-[809px]:mx-auto max-[809px]:mt-[37px] max-[809px]:max-w-[287px] max-[809px]:grid-cols-1"
+      role="list"
+    >
+      {
+        plans.map((p) => (
+          <li class:list={['flex flex-col overflow-hidden rounded-[8px] bg-(--color-sunken,#f7f7f8)', reveal.rise]} data-item="plan" data-enter data-stagger="plans">
+            <div
+              class:list={[
+                'min-h-[131px] px-[30px] pt-[22px] pb-[30px] max-[809px]:min-h-[151px]',
+                p.featured ? 'bg-(--color-night,#1e1a1c) text-(--color-on-night,#ffffff)' : 'bg-(--color-sunken-2,#efeff1)',
+              ]}
+            >
+              <h3 class="m-0 text-[18px] leading-[28px] font-semibold">{p.name}</h3>
+              <p class:list={['mt-[11px] mb-0 text-[14px] leading-[1.43]', p.featured ? 'text-(--color-on-night-muted,#bcbdbf)' : 'text-(--color-ink-muted,#4b4749)']}>
+                {p.text}
+              </p>
+            </div>
+            <div class="flex flex-1 flex-col px-7 pt-[27px] pb-[30px]">
+              <p class="m-0 flex items-end">
+                <span class="font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[56px] leading-[1.2] font-medium tracking-[-2px] max-[809px]:text-[42px]">
+                  <span class="group-has-[[data-yearly-radio]:checked]/plans:hidden">{p.monthly}</span>
+                  <span class="hidden group-has-[[data-yearly-radio]:checked]/plans:inline">{p.yearly}</span>
+                </span>
+                <span class="mb-[10px] text-[14px] leading-[1.43] text-(--color-ink-soft,#7a7678) max-[809px]:mb-[2px]">{p.unit}</span>
+              </p>
+              <a
+                class="group/btn mt-7 inline-flex h-14 w-fit items-center gap-[11px] rounded-[8px] bg-(--color-night,#1e1a1c) px-4 text-[16px] leading-6 font-medium text-(--color-on-night,#ffffff) no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-ink,#1e1a1c)"
+                href={p.cta.href}
+              >
+                {p.cta.label}
+                <svg
+                  class="size-[23px] fill-none stroke-current stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round] [transition:translate_0.25s_cubic-bezier(0.22,1,0.36,1)] group-hover/btn:translate-x-[2px] group-hover/btn:-translate-y-[2px]"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M9 15l6-6m-5 0h5v5" />
+                </svg>
+              </a>
+              <p class="mt-[38px] mb-0 text-[16px] leading-6 font-medium">{p.listTitle}</p>
+              <ul class="m-0 mt-6 grid list-none gap-[18px] p-0" role="list">
+                {p.features.map((f) => (
+                  <li class="flex items-center gap-2 text-[16px] leading-[1.7]">
+                    <svg class="size-4 shrink-0" viewBox="0 0 16 16" aria-hidden="true">
+                      <circle class="fill-(--color-accent,#ee5622)" cx="8" cy="8" r="8" />
+                      <path class="fill-none stroke-white stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]" d="m4.8 8.2 2.2 2.2 4.2-4.6" />
+                    </svg>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <SectionMotion client:idle />
+</section>

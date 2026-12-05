@@ -1,0 +1,14 @@
+{
+  "name": "free-astro-themes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "5 free, multi-page Astro themes and templates for SaaS and fintech sites, built with Astro 7 and Tailwind CSS 4.",
+  "license": "MIT",
+  "author": "Aymu",
+  "homepage": "https://aymu.dev/library/free",
+  "packageManager": "pnpm@11.22.0",
+  "scripts": {
+    "install:all": "for t in themes/*/; do (cd \"$t\" && pnpm install --frozen-lockfile) || exit 1; done",
+    "build:all": "for t in themes/*/; do (cd \"$t\" && pnpm build) || exit 1; done"
+  }
+}

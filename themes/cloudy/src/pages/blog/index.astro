@@ -1,0 +1,14 @@
+---
+/** Blog index: every published post from src/content/blog/, newest picks first. */
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import BlogGrid from '../../sections/blog-grid/BlogGrid.astro';
+import { site } from '../../data/site';
+import { getPostCards } from '../../lib/content';
+import { blogGrid } from '../../content/pages/blog';
+
+const posts = await getPostCards();
+---
+
+<SiteLayout title="Blog" description={`Guides, walkthroughs and ideas from the ${site.name} team on running sales, projects and operations in one workspace.`}>
+  <BlogGrid {...blogGrid} posts={posts} />
+</SiteLayout>

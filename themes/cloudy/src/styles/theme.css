@@ -1,0 +1,50 @@
+/*
+ * Design tokens for Cloudy: every colour, font, radius and width of the site.
+ *
+ * Change a value here and every page and section follows. `@theme static`
+ * emits each token both as a Tailwind utility (bg-surface, text-ink-muted,
+ * rounded-card, max-w-site, ...) and as a :root custom property. Sections read
+ * the custom properties with built-in fallbacks equal to these values, so a
+ * section copied into another project still renders, and adopts that
+ * project's look when it defines the same names. Keep the names; change the values.
+ */
+@theme static {
+  /* Surfaces */
+  --color-bg: #ffffff;
+  --color-surface: #f8f8f8; /* grey panels: feature panels, testimonial, story band, plans */
+  --color-surface-2: #efefef; /* tiles inside mockups, inactive toggle */
+  --color-line: #ececec; /* row dividers, form field borders */
+
+  /* Text */
+  --color-ink: #1c1817; /* headings, buttons */
+  --color-ink-muted: #4f4b48; /* body copy */
+  --color-ink-soft: #6f6a66; /* captions inside mockups */
+  --color-navy: #100d30; /* legal headings, list bullets */
+
+  /* Brand */
+  --color-accent: #594ffe; /* violet: active toggle, badges, chart bars, gradient core */
+  --color-accent-ink: #ffffff;
+  --color-accent-2: #3b48ff; /* deeper blue: links in mockups */
+  --color-orange: #fb611f; /* logo petals, dates, form button, checks, chart fills */
+  --color-orange-ink: #ffffff;
+  --color-peach: #fbccb8; /* warm end of the brand gradient */
+
+  /* Dark */
+  --color-dark: #1c1817; /* dark buttons */
+  --color-dark-ink: #ffffff;
+  --color-night: #141414; /* stats band */
+  --color-night-2: #262322; /* card inside the stats band */
+
+  /* Type */
+  --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Radii */
+  --radius-button: 16px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --container-site: 81rem; /* 1296px content width */
+}

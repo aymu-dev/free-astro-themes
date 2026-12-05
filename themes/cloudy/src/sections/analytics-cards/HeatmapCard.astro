@@ -1,0 +1,63 @@
+---
+/**
+ * "Audience activity" heatmap: a white 556 × 494px card with a title over a
+ * hairline, day labels down the left, a 9 × 6 grid of 40 × 44px cells (grey,
+ * with violet and orange highlights) and hour labels along the bottom. The
+ * highlighted cells pop in one after another when the card reveals.
+ */
+import type { AnalyticsMockup } from './content';
+
+export interface Props {
+  text: AnalyticsMockup['heatmap'];
+}
+
+const { text } = Astro.props;
+/** Highlighted cells: [row, column, 'v' violet | 'o' orange]. */
+const lit: [number, number, 'v' | 'o'][] = [
+  [1, 7, 'o'],
+  [2, 2, 'v'],
+  [2, 3, 'o'],
+  [2, 5, 'v'],
+  [3, 1, 'o'],
+  [3, 4, 'v'],
+  [3, 6, 'o'],
+  [4, 1, 'v'],
+  [4, 3, 'o'],
+  [4, 5, 'o'],
+  [5, 7, 'o'],
+];
+const tone = (r: number, c: number) => lit.find(([lr, lc]) => lr === r && lc === c)?.[2];
+const fills = {
+  v: 'bg-(--color-accent,#594ffe)',
+  o: 'bg-(--color-orange,#fb611f)',
+} as const;
+/** Pop-in for highlighted cells (scale from 60%, staggered with the other cells). */
+const pop =
+  'data-[enter=hidden]:scale-60 data-[enter=hidden]:opacity-0 in-data-[motion=on]:[transition:opacity_0.5s_ease_calc(300ms+var(--reveal-index,0)*70ms),scale_0.6s_cubic-bezier(0.22,1,0.36,1)_calc(300ms+var(--reveal-index,0)*70ms)]';
+const rows = [0, 1, 2, 3, 4, 5];
+---
+
+<div class="relative size-full rounded-(--radius-card,16px) bg-(--color-bg,#ffffff) text-(--color-ink,#1c1817)">
+  <p class="absolute top-[26px] left-[32px] m-0 text-[18px] leading-[28px] font-semibold">{text.title}</p>
+  <span class="absolute top-[78px] right-[32px] left-[32px] block h-px bg-(--color-line,#ececec)"></span>
+  <ul class="absolute top-[108px] left-[32px] m-0 grid w-[30px] list-none gap-[26.5px] p-0 text-right text-[13px] leading-[20px] text-(--color-ink-soft,#6f6a66)">
+    {text.days.map((d) => <li>{d}</li>)}
+  </ul>
+  <div class="absolute top-[111px] left-[93px] grid grid-cols-[repeat(9,40px)] gap-x-[5.8px] gap-y-[7px]" role="presentation">
+    {
+      rows.map((r) =>
+        text.hours.map((_, c) => {
+          const v = tone(r, c);
+          return v ? (
+            <span class:list={['block h-[44px]', fills[v], pop]} data-enter data-stagger="cells" />
+          ) : (
+            <span class="block h-[44px] bg-(--color-surface,#f8f8f8)" />
+          );
+        }),
+      )
+    }
+  </div>
+  <ul class="absolute top-[443px] left-[93px] m-0 grid list-none grid-cols-[repeat(9,40px)] gap-x-[5.8px] p-0 text-center text-[13px] leading-[20px] text-(--color-ink-soft,#6f6a66)">
+    {text.hours.map((h) => <li>{h}</li>)}
+  </ul>
+</div>

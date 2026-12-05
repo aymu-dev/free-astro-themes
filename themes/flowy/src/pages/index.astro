@@ -1,0 +1,27 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import HeroLeads from '../sections/hero-leads/HeroLeads.astro';
+import LogoMarquee from '../sections/logo-marquee/LogoMarquee.astro';
+import FeatureSplit from '../sections/feature-split/FeatureSplit.astro';
+import TestimonialCards from '../sections/testimonial-cards/TestimonialCards.astro';
+import DarkSplit from '../sections/dark-split/DarkSplit.astro';
+import RemoteSplit from '../sections/remote-split/RemoteSplit.astro';
+import AppGrid from '../sections/app-grid/AppGrid.astro';
+import CtaTry from '../sections/cta-try/CtaTry.astro';
+import ContactPanel from '../sections/contact-panel/ContactPanel.astro';
+import * as home from '../content/home';
+---
+
+<SiteLayout footer="dark">
+  <HeroLeads {...home.hero} />
+  <LogoMarquee {...home.logos} />
+  <FeatureSplit {...home.splitBooking} />
+  <FeatureSplit {...home.splitPayment} />
+  <FeatureSplit {...home.splitLeads} />
+  <TestimonialCards {...home.testimonials} />
+  <DarkSplit {...home.darkSplit} />
+  <RemoteSplit {...home.remoteSplit} />
+  <AppGrid {...home.apps} />
+  <CtaTry {...home.ctaTry} />
+  <ContactPanel {...home.contact} />
+</SiteLayout>

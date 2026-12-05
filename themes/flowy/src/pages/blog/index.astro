@@ -1,0 +1,14 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PageHeading from '../../sections/page-heading/PageHeading.astro';
+import PostList from '../../sections/post-list/PostList.astro';
+import CtaBanner from '../../sections/cta-banner/CtaBanner.astro';
+import { blog } from '../../content/blog';
+import { cta } from '../../content/shared';
+---
+
+<SiteLayout {...blog.seo}>
+  <PageHeading {...blog.heading} />
+  <PostList {...blog.list} />
+  <CtaBanner {...cta} />
+</SiteLayout>

@@ -1,0 +1,30 @@
+---
+/**
+ * Product page: the dashboard hero under the transparent header, tool cards,
+ * three feature splits, analytics cards and customer reviews. Copy lives in
+ * src/content/pages/feature.ts and shared.ts.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import DashboardHero from '../sections/dashboard-hero/DashboardHero.astro';
+import ToolCards from '../sections/tool-cards/ToolCards.astro';
+import FeatureSplit from '../sections/feature-split/FeatureSplit.astro';
+import AnalyticsCards from '../sections/analytics-cards/AnalyticsCards.astro';
+import TestimonialSlider from '../sections/testimonial-slider/TestimonialSlider.astro';
+import { site } from '../data/site';
+import { analytics, hero, splitConnections, splitSkills, splitTasks, tools } from '../content/pages/feature';
+import { testimonials } from '../content/pages/shared';
+---
+
+<SiteLayout
+  title="Product"
+  description={`See how ${site.name} tracks your pipeline, team and tasks with live charts, clear reports and simple automation.`}
+  overlayHeader
+>
+  <DashboardHero {...hero} />
+  <ToolCards {...tools} />
+  <FeatureSplit {...splitSkills} />
+  <FeatureSplit {...splitConnections} />
+  <FeatureSplit {...splitTasks} />
+  <AnalyticsCards {...analytics} id="analytics" />
+  <TestimonialSlider {...testimonials} />
+</SiteLayout>

@@ -1,0 +1,80 @@
+---
+/**
+ * FAQ: a centred heading and sub line over one box of questions separated by row dividers. The
+ * first question starts open; a plus turns into a minus when a row is open.
+ *
+ * Each row is a native <details> element, so the questions open and close without JavaScript.
+ * FaqMotion.tsx (a React island) adds the height animation (use-accordion.ts) and the scroll
+ * reveal (use-section-motion.ts). Reduced motion keeps the native instant toggle.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ */
+import FaqMotion from './FaqMotion';
+import { reveal } from './reveal';
+import { tones, type Tone } from './variants';
+import { defaultItems, defaultText, defaultTitle, type FaqItem } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h2' | 'h3';
+  title?: string;
+  /** Sub line under the title; empty hides it. */
+  text?: string;
+  /** Questions and answers. */
+  items?: FaqItem[];
+  /** How many questions start open, from the top (0 closes all). */
+  openCount?: number;
+  /** "sunken": grey band, white box. "plain": white band, grey box. */
+  tone?: Tone;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  title = defaultTitle,
+  text = defaultText,
+  items = defaultItems,
+  openCount = 1,
+  tone = 'sunken',
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const t = tones[tone];
+const sans = 'font-(family-name:--font-sans,ui-sans-serif,system-ui,-apple-system,Segoe_UI,Roboto,sans-serif)';
+const display = 'font-(family-name:--font-display,ui-sans-serif,system-ui,-apple-system,Segoe_UI,Roboto,sans-serif)';
+const focus = 'focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-(--color-accent,#ee5622)';
+---
+
+<section class:list={['px-[72px] pt-[84px] text-(--color-ink,#1e1a1c) max-[1279px]:px-10 max-[809px]:px-[30px] max-[809px]:pt-16', sans, t.band, className]} data-section="flowy-faq" data-tone={tone} id={id}>
+  <div class="mx-auto max-w-[1062px]">
+    <Heading class={`m-0 text-center ${display} text-[56px] leading-[1.2] font-medium tracking-[-2px] max-[809px]:text-[40px] max-[809px]:tracking-[-1.5px] ${reveal.rise}`} data-enter>{title}</Heading>
+    {text && <p class={`mx-0 mt-[21px] mb-0 text-center text-[18px] leading-[1.8] ${reveal.rise}`} data-enter>{text}</p>}
+    <div class:list={['mt-[68px] divide-y divide-(--color-line,#e4e4e6) overflow-hidden rounded-[10px] max-[809px]:mt-10', t.box, reveal.rise]} data-enter>
+      {
+        items.map((item, i) => (
+          <details class="group/row" data-item="faq" open={i < openCount}>
+            <summary class={`flex cursor-pointer list-none items-center justify-between gap-6 px-[33px] py-[29px] group-open/row:pb-[14px] [&::-webkit-details-marker]:hidden max-[809px]:px-[30px] max-[809px]:py-[30px] ${focus}`}>
+              <h3 class="m-0 text-[20px] leading-[1.5] font-semibold">{item.question}</h3>
+              <span class="relative h-[15px] w-[15px] shrink-0" aria-hidden="true">
+                <span class="absolute top-[6px] left-0 h-[2px] w-[15px] rounded-[1px] bg-current" />
+                <span class="absolute top-0 left-[6.5px] h-[15px] w-[2px] rounded-[1px] bg-current [transition:transform_0.3s_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:duration-0! group-open/row:scale-y-0" />
+              </span>
+            </summary>
+            <div class="overflow-hidden" data-answer>
+              <p class="m-0 max-w-[857px] px-[33px] pb-[29px] text-[16px] leading-[1.7] max-[809px]:pr-[60px] max-[809px]:pl-[30px] max-[809px]:pb-[30px]">{item.answer}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+  <!-- client:load: the accordion changes layout, so it must answer the first click. -->
+  <FaqMotion client:load />
+</section>
+
+ 

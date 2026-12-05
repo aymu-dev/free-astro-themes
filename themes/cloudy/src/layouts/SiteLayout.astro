@@ -1,0 +1,34 @@
+---
+/**
+ * Site shell used by every page: header, the page's sections, the
+ * call-to-action banner and the footer. All of them read src/data/site.ts
+ * through src/lib/nav.ts. Pass `cta={false}` to drop the banner on a page.
+ */
+import BaseLayout from './BaseLayout.astro';
+import SiteHeader from '../sections/site-header/SiteHeader.astro';
+import CtaBanner from '../sections/cta-banner/CtaBanner.astro';
+import SiteFooter from '../sections/site-footer/SiteFooter.astro';
+import { getCtaProps, getFooterProps, getHeaderProps } from '../lib/nav';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  /** Show the call-to-action banner above the footer. */
+  cta?: boolean;
+  /** Draw the header over the page's first section (transparent, the home hero). */
+  overlayHeader?: boolean;
+}
+
+const { cta = true, overlayHeader = false, ...seo } = Astro.props;
+---
+
+<BaseLayout {...seo}>
+  <SiteHeader slot="header" {...getHeaderProps(Astro.url.pathname)} overlay={overlayHeader} />
+  <slot />
+  {cta && <CtaBanner slot="footer" {...getCtaProps()} />}
+  <SiteFooter slot="footer" {...getFooterProps()} />
+</BaseLayout>

@@ -1,0 +1,128 @@
+---
+/**
+ * Plan comparison table: three plan columns (name, price, note) over nine
+ * feature rows with orange check or grey cross marks and hairline row dividers.
+ * The highlighted plan (the last by default) sits on a grey column panel with
+ * rounded ends. From 1024px it is one real <table>; below that each plan gets its
+ * own stacked table (header, then the rows with the mark on the right).
+ *
+ * Tailwind utilities only; colours, fonts and radii read the theme tokens with a
+ * fallback. SectionMotion.tsx (a React island, client:idle) fades the table up
+ * 50px as it scrolls in; without JavaScript it simply shows.
+ */
+import SectionMotion from './SectionMotion';
+import Mark from './Mark.astro';
+import { reveal } from './reveal';
+import { defaultCaption, defaultMarks, defaultPlans, defaultRows, type ComparePlan, type CompareRow } from './content';
+
+export interface Props {
+  id?: string;
+  /** Table caption for screen readers (visually hidden). */
+  caption?: string;
+  plans?: ComparePlan[];
+  rows?: CompareRow[];
+  /** Index of the plan drawn on the grey column panel; -1 for none. Defaults to the last plan. */
+  highlight?: number;
+  /** Screen-reader text of the marks. */
+  marks?: { yes: string; no: string };
+  class?: string;
+}
+
+const {
+  id,
+  caption = defaultCaption,
+  plans = defaultPlans,
+  rows = defaultRows,
+  highlight = plans.length - 1,
+  marks = defaultMarks,
+  class: className,
+} = Astro.props;
+
+const panel = (i: number) => (i === highlight ? 'bg-(--color-surface,#f8f8f8)' : '');
+const name = 'm-0 text-[20px] leading-[34px] font-medium text-(--color-ink,#1c1817)';
+const price =
+  'm-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[34px] leading-[44.2px] font-semibold tracking-[-2px] text-(--color-ink,#1c1817) lg:mt-[11px] lg:text-[42px] lg:leading-[54.6px]';
+const note = 'm-0 mt-2.5 text-[16px] leading-[27.2px] font-normal text-(--color-ink-muted,#4f4b48)';
+const label = 'text-left text-[18px] leading-[30.6px] font-medium text-(--color-navy,#100d30)';
+---
+
+<section
+  class:list={['bg-(--color-bg,#ffffff) px-5 font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) md:px-[30px]', className]}
+  data-section="cloudy-compare-table"
+  id={id}
+>
+  <div class:list={['mx-auto max-w-(--container-site,81rem)', reveal.rise]} data-enter>
+    <table class="hidden w-full table-fixed border-collapse lg:table">
+      <caption class="sr-only">{caption}</caption>
+      <colgroup>
+        <col />
+        {plans.map(() => <col class="w-[21.45%]" />)}
+      </colgroup>
+      <thead>
+        <tr>
+          <td class="p-0"></td>
+          {
+            plans.map((p, i) => (
+              <th scope="col" class:list={['rounded-t-(--radius-card,16px) px-4 pt-[78px] pb-[74px] text-center align-top', panel(i)]}>
+                <p class={name}>{p.name}</p>
+                <p class={price}>{p.price}</p>
+                <p class={note}>{p.note}</p>
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r, ri) => (
+            <tr class="border-t border-(--color-line,#ececec)" data-item="feature">
+              <th scope="row" class:list={[label, 'py-[17.5px] pl-6']}>
+                {r.label}
+              </th>
+              {plans.map((_, i) => (
+                <td
+                  class:list={[
+                    'py-[17.5px] text-center leading-[30.6px]',
+                    panel(i),
+                    i === highlight && ri === rows.length - 1 && 'rounded-b-(--radius-card,16px)',
+                  ]}
+                >
+                  <Mark on={r.values[i] ?? false} label={r.values[i] ? marks.yes : marks.no} />
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <div class="grid gap-6 lg:hidden">
+      {
+        plans.map((p, i) => (
+          <div class:list={['rounded-(--radius-card,16px)', panel(i)]} data-item="plan">
+          <table class="w-full border-collapse">
+            <caption class="px-[18px] pt-6 pb-7 text-left">
+              <span class={`block ${name}`}>{p.name}</span>
+              <span class={`block ${price}`}>{p.price}</span>
+              <span class={`block ${note}`}>{p.note}</span>
+            </caption>
+            <tbody>
+              {rows.map((r) => (
+                <tr class="border-t border-(--color-line,#ececec)">
+                  <th scope="row" class:list={[label, 'py-[18px] pl-[18px]']}>
+                    {r.label}
+                  </th>
+                  <td class="w-12 py-[18px] pr-[18px] text-right">
+                    <Mark on={r.values[i] ?? false} label={r.values[i] ? marks.yes : marks.no} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <SectionMotion client:idle />
+</section>
